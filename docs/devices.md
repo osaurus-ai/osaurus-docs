@@ -140,7 +140,7 @@ On first launch with sync, chats from the old `~/.osaurus/chat-history/` databas
 
 ### Servers
 
-**Anywhere (Beta)** uses Osaurus relays at `relay-us`, `relay-eu` and `relay-ap.sync.osaurus.ai` and a discovery server at `dns.sync.osaurus.ai`. The list is fetched from `https://osaurus.ai/sync/network.json`. These servers carry only your own devices' sync. They're separate from the agent relay (`*.agent.osaurus.ai`) used by [Remote Access](/remote-access) and [Workspaces](/workspaces); neither carries the other's traffic.
+**Anywhere (Beta)** uses relays in four regions (US East, US West, Europe and Asia) and a discovery server at `dns.sync.osaurus.ai`. The list is fetched from `https://osaurus.ai/sync/network.json`. Osaurus runs the discovery server. The relays are Osaurus's project on [Iroh Services](https://services.iroh.computer), run by number0, the makers of the iroh networking library: `*.relay.iroh-svc.com`. A relay forwards encrypted traffic it can't read, so it sees device ids, IP addresses and traffic timing, never conversations. These servers carry only your own devices' sync. They're separate from the agent relay (`*.agent.osaurus.ai`) used by [Remote Access](/remote-access) and [Workspaces](/workspaces); neither carries the other's traffic.
 
 ### Recovery phrase and removal
 
