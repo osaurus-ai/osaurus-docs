@@ -8,6 +8,8 @@ description: The Osaurus for Windows main window. Your agents and their chats in
 
 Everything in Osaurus happens in one window: your [agents](/glossary#agent) down the left, each with its recent chats under it, and the chat you're in on the right. Beside a chat, a panel shows what it's working with and what it has made. You need at least one [model](/glossary#model) set up, which [Quick Start](/windows/quickstart) does for you.
 
+These screens describe the [Windows 1.0 series](/windows), not the older Store beta.
+
 ## Get started
 
 1. Click an agent in the sidebar. **Osaurus**, the built-in [Orchestrator](/glossary#orchestrator), is a good first choice: it answers, or hands the work to the right helper.
@@ -69,9 +71,11 @@ Press **Ctrl+K** (Ctrl+H and Ctrl+E work too), or click **Search** in the sideba
 
 1. Type in **Search chats and messages**. It matches chat titles and the words inside them, and shows a preview.
 2. Narrow it down with the project filter, **All agents** or just the current agent, and **Archived** for archived chats only.
-3. Click **Open chat**.
+3. Click **Open chat**, or press **Enter** on the selected result.
 
 The **Runs** tab next to **Chats** searches your [workflow](/windows/workflows) runs instead.
+
+**1.0.5 source:** In a wide window, Search shows a preview beside the results with the selected chat's details and matching messages. Selecting a match opens the chat, not a particular message.
 
 To flip between the chats you used last, hold Ctrl and press Tab (Shift+Tab goes back), then let go on the one you want.
 
@@ -148,6 +152,8 @@ Other rows appear for a voice call, a scheduled run the agent booked, a workflow
 - **F6** moves between the message box and the panel.
 - In a narrow window the panel becomes a column of icons.
 
+**1.0.5 source:** Open the panel's **…** menu to choose which cards show. Use **Fold to icons** to leave more room for the chat even in a wide window. The icon strip can open the panel again.
+
 ## Slash commands
 
 Type **/** at the start of the message box to see commands. Use the arrow keys to choose, and Enter or Tab to pick one.
@@ -196,11 +202,11 @@ A command can't use the name of a built-in one such as **/model**.
 
 ## About and What's New
 
-After Osaurus updates, a **New in …** line appears under the message box of a new chat. Click it to read what changed.
+After installing a build with a new announcement, a **New in …** line appears under the message box of a new chat. Changes without an announcement still appear in **About**.
 
 **About**, at the foot of the Settings list, has:
 
-- Your version, and **Check for updates**, which opens the Microsoft Store's downloads and updates page.
+- Your version, and **Check for updates**, which opens the Microsoft Store's downloads and updates page. The Store currently lists [an older beta](/windows/installation#updates).
 - How much Osaurus has done for you on this PC, which opens [Insights](/windows/data-and-privacy).
 - **Documentation**, **Community**, and **Report a problem**, which starts a forum post with your version details filled in.
 - Every release's notes, newest first. Unread releases are marked; **Mark as read** clears them.

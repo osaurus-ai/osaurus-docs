@@ -21,9 +21,21 @@ The workflow is now installed on this PC and listed on the Workflows home page, 
 
 The **New workflow** page also offers **Or add a ready-made workflow** (the [starters](/glossary#starter)) and **Import a workflow**.
 
+### Living preview (1.0.5 source)
+
+The 1.0.5 source replaces the four draft tabs with one preview beside the chat. It moves through **Build → Run → Share**, with a next action based on what's ready:
+
+1. **Build.** Describe the workflow and watch its steps take shape. The preview shows what it takes and gives back, along with **Your files**, **It uses**, and **Changes**. If something is missing, choose **Set up…** or **Finish it**, whichever the preview offers.
+2. **Run.** Choose **Try it**. The steps show which ones ran, failed, or weren't reached. If it fails, choose **Fix it** to ask the Architect for a repair, or use **Try again** or **Change input**. After a successful test, click **Add to my workflows** or **Update my workflow**. Passing a test does not install or update anything by itself.
+3. **Share.** After saving, use **Run…** or **Share…**. A live listing offers **Copy link** and **Manage…**. Sharing opens in place; **Back to the workflow** returns to the preview.
+
+The dedicated test timeline and test history are gone in this layout. A test can still stop for an approval or a form in the chat. Draft form answers stay in place while you wait; a form can expire separately from the step's execution timeout.
+
+If you're building with an on-device model, the composer can offer a more capable cloud model (which uses credits) or **Choose a model**. **Keep local model** dismisses that suggestion. Choosing the suggested model changes the Architect's model, not your default chat model.
+
 ## What you see while you build
 
-The Architect chat sits on the left, and the draft fills the rest of the window. In a narrow window, a **Chat** | **Workflow** switch at the top flips between the two.
+In 1.0.4, the Architect chat sits on the left, and the tabbed draft fills the rest of the window. In a narrow window, a **Chat** | **Workflow** switch at the top flips between the two.
 
 Before your first message, the chat asks **What should this workflow do?** and offers ideas under **Or start from an idea**: **Turn a brief into social posts**, **Meeting notes to action items**, **Draft replies to emails** and **Something else…**. An idea puts its words in the message box for you to finish; it doesn't send anything. **Change a saved workflow instead** takes you to the Workflows home page.
 
@@ -40,7 +52,7 @@ The draft's **…** menu has **Rename**, **Set up…**, **Full view**, **Save as
 
 A workflow can only be saved after it has passed a test since its steps last changed. A new name or summary doesn't need a new test. If a step must use a particular model, the test has to run on that model.
 
-To save, use the save card in the chat or the footer of the draft. The footer says **Saving installs it on this PC with the models picked on each step**, and has a box for **What changed in this version (optional)**, and **Save**. Once it's saved, **Try it** opens its run page.
+In 1.0.4, use the save card in the chat or **Save** in the footer of the draft. The footer says **Saving installs it on this PC with the models picked on each step**, and has a box for **What changed in this version (optional)**. Once it's saved, **Try it** opens its run page. For the source-tag layout, use [the preview actions above](#living-preview-105-source).
 
 If the draft needs a key, a folder or a package before it can be tested, click **Set up…** in the draft. See [Finish setting it up](/windows/workflows-run#finish-setting-it-up).
 
@@ -50,7 +62,7 @@ Tell the Architect when it should run, for example "every weekday at 7". The sav
 
 ## Change a saved workflow
 
-1. Open the workflow's page and click **Edit with Architect** (or choose **Edit with the Architect** from its menu on the home page).
+1. Open the workflow's page and click **Edit with Architect** (or choose **Edit with the Architect** from its menu).
 2. The Architect chat asks **What should change in** your workflow, with ideas such as **Change what it asks for**, **Change what it gives back** and **Run it on another model**.
 3. Describe the change, test it, and save.
 

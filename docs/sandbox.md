@@ -84,11 +84,14 @@ The first start after updating to 1.0 rebuilds the sandbox for the one-container
 | **Agents Kept Warm** | 1–8 | 4, 6, or 8 (scaled to the Mac's memory: under 16 GB, under 32 GB, or more) | How many agents and workflows keep their own container running at once |
 | **Environments Kept on Disk** | 1–64 | 16 | How many agent and workflow environments, with their `apk` packages, stay between runs. Never fewer than Agents Kept Warm |
 | **Stop When Idle** | 0–240 min | 0 | Stop the sandbox after this many minutes with nothing running, to free its memory. A connected sandboxed MCP server counts as running. 0 keeps it running |
-| **Network** | read-only | — | Shows **Open**, **Filtered per agent**, or **Off** for the current pod. Each agent's own settings decide it ([Network policy](#network-policy)) |
+| **Network** | read-only | — | Shows **Open**, **Filtered per agent**, or **Off** for the current pod, with the running subnet when available. Each agent's settings determine the mode ([Network policy](#network-policy)) |
+| **Subnet** | Private IPv4 CIDR, `/16`–`/29` | Automatic | Pins the Linux VM's subnet for open or filtered networking. Leave it blank to let macOS choose |
 | **Auto-Start** | on / off | on | Start the sandbox when Osaurus launches. When off, it starts the first time an agent runs a command |
 | **Workspace** | — | — | **Open in Finder** for `~/.osaurus/container/workspace/` |
 
-CPU, memory, Agents Kept Warm, Environments Kept on Disk, and Stop When Idle changes take effect with **Restart to Apply** (or **Save** while the sandbox is stopped). The resource settings are hidden on the Seatbelt backend.
+CPU, memory, Agents Kept Warm, Environments Kept on Disk, Stop When Idle, and Subnet changes take effect with **Restart to Apply** (or **Save** while the sandbox is stopped). These settings are hidden on the Seatbelt backend.
+
+If the automatic subnet conflicts with a LAN, VLAN, or VPN, set **Subnet** to an unused private IPv4 range (for example, `172.28.240.0/24` if it doesn't overlap your networks). Settings warns about overlaps with this Mac's interfaces and routes. Invalid entries can't be saved. If the saved range is invalid or macOS refuses it on boot, startup reports the error instead of silently choosing another network. Clear the field to restore automatic selection.
 
 Config file: `~/.osaurus/config/sandbox.json`:
 
@@ -103,7 +106,7 @@ Config file: `~/.osaurus/config/sandbox.json`:
 }
 ```
 
-`maxAgentEnvironments` is Agents Kept Warm, `maxRetainedEnvironments` is Environments Kept on Disk, and `idleShutdownMinutes` is Stop When Idle. A file from before 1.0 that still has the old default of `3` for `maxAgentEnvironments` (and no `maxRetainedEnvironments`) moves to the memory-scaled default. The `network` and `allowedDomains` keys are legacy: they still decode but are unused.
+`maxAgentEnvironments` is Agents Kept Warm, `maxRetainedEnvironments` is Environments Kept on Disk, and `idleShutdownMinutes` is Stop When Idle. The optional `networkSubnet` is Subnet; omit it for automatic selection. A file from before 1.0 that still has the old default of `3` for `maxAgentEnvironments` (and no `maxRetainedEnvironments`) moves to the memory-scaled default. The `network` and `allowedDomains` keys are legacy: they still decode but are unused.
 
 ### Per-agent settings
 

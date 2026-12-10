@@ -166,16 +166,16 @@ Each agent is one JSON file (not YAML), in one of three shapes:
 | --- | --- |
 | `name` | Required. How Osaurus matches the agent on update. |
 | `description` | One line the Orchestrator uses for routing. Generated when omitted. |
-| `model` | `foundation`, a local model id, or `<provider>/<model>`. Omit it to use the user's model. With a template envelope, `requirements.models[0].strictness` is `preferred` (fall back with a notice) or `always` (ask the user to get the model first). |
-| `capabilities` | Per-agent switches such as `tools_enabled`, `memory_enabled`, `web_search_enabled`, `knowledge_enabled`, `computer_use_enabled`, `browser_use_enabled`, `relay_enabled`, and `apple_apps`. |
+| `model` | `foundation`, a local model id, or `<provider>/<model>`. Omit it to use the user's model. With a template envelope, the main model's `strictness` is `preferred` (fall back with a notice) or `always` (require the model and enable **Lock Model**). |
+| `capabilities` | Per-agent switches such as `tools_enabled`, `memory_enabled`, `web_search_enabled`, `knowledge_enabled`, `code_mode_enabled`, `computer_use_enabled`, `browser_use_enabled`, `relay_enabled`, and `apple_apps`. |
 | `skills` | The skill allow-list: omit to leave unchanged, `null` for every skill, a list of names or slugs for only those, `[]` for none. Built-in skills are referenced by slug (`web-researcher`, `document-builder`, and so on). |
 | `tools` | `mode: manual` with `enabled` is the exact tool list. MCP tools are named `<server name in snake_case>_<tool>`, like `acme_tickets_search_tickets`. |
 | `mcp_servers`, `plugins` | `enabled` gives the agent **every** tool of the named servers or plugins; `disabled` removes them. |
 | `sandbox` | `enabled`, `network_enabled`, `allowed_domains`, plus `max_commands_per_turn`, `background_process_enabled`, `plugin_create`. |
-| `subagents` | Whether this agent may delegate, and to which agents by name. |
+| `subagents` | Whether this agent may delegate through `run_workflow`, and to which agents by name. |
 | `orchestrator_spawnable` | `false` keeps the agent out of the Orchestrator's delegation list (**Settings → Agents → Delegation → Allowed subagents**) when the bundle creates it. Only applies at creation. |
 | `runtime` | `builtin` (default) or a runtime's name, from this bundle or already on the Mac (like `Claude Code`). |
-| `claude_code` | For a Claude Code agent: `model`, `mode` (`agent` / `text_only`), `allow_writes`, `allow_shell`, `allow_osaurus_tools`. |
+| `claude_code` | For a Claude Code agent: `model`, `mode` (`agent` / `text_only`), `allow_writes`, `allow_shell`, `osaurus_tools` (legacy `allow_osaurus_tools` is accepted on import). |
 | `working_folder` | A path hint. The user is asked to pick the folder the first time (`needs_user_action`) unless Osaurus can attach it itself. |
 
 Names (agents, skills, MCP servers, runtimes) are matched case-insensitively; plugins by registry id. A name not in your bundle must already exist on the Mac; `validate` warns about these.

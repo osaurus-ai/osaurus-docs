@@ -19,7 +19,7 @@ Your Osaurus ID is one piece of how Osaurus protects your data. The full picture
 There's nothing to do on first launch. Osaurus sets up your identity quietly. Then:
 
 1. Open Settings: click the gear icon at the bottom of the narrow strip on the left edge of the window, or press ⌘,. Choose **Osaurus ID** under **General**.
-2. Save your 24-word [recovery phrase](/glossary#recovery-phrase) somewhere safe and private. Osaurus shows it once, at setup, and the page keeps a warning until you confirm you've saved it. Anyone who has the phrase can restore your identity.
+2. Under **Master Address**, click **View recovery phrase**. Save your 24-word [recovery phrase](/glossary#recovery-phrase) somewhere safe and private. You can reopen it after authenticating. Anyone who has the phrase can restore your identity.
 3. Optional: claim a public handle under **Public Profile** (see [Your public handle](#your-public-handle)). You need one to publish workflows.
 4. When another app needs one of your agents, create an [access key](#access-keys) for it.
 
@@ -30,7 +30,7 @@ There's nothing to do on first launch. Osaurus sets up your identity quietly. Th
 - **Sign In with Osaurus**: the websites you've logged in to with your identity.
 - **Master Address** and **Agent Addresses**: the codes behind your identity and each agent's.
 - **Devices**: a link to **Settings → Sharing → Devices**, where your own Macs and iPhone are added. See [Devices & Sync](/devices).
-- **Danger Zone**: **Restore From Recovery Phrase** and **Reset Identity**.
+- **Danger Zone**: **Switch to a Previous Identity**, **Restore From Recovery Phrase**, and **Reset Identity**.
 
 ## Your public handle
 
@@ -126,7 +126,7 @@ Your identity isn't tied to one Mac. Let iCloud Keychain sync it, or enter your 
 If you lose a Mac or move to a new one:
 
 - **iCloud Keychain sync:** if your identity synced (the default), it appears on the new Mac once iCloud Keychain restores.
-- **Recovery phrase:** on the new Mac, open the Osaurus ID page and choose **Danger Zone → Restore From Recovery Phrase**. Enter your 24 words to rebuild the same identity. Your existing agents and access keys start working again.
+- **Recovery phrase:** on the new Mac, open the Osaurus ID page and choose **Danger Zone → Restore From Recovery Phrase**. Enter your 24 words to rebuild the same identity. The phrase does not copy agent records or access-key metadata.
 
 Without one of these, Osaurus creates a fresh identity. Your agents get new addresses, and your old access keys stop working.
 
@@ -136,7 +136,13 @@ Your chats come back separately, through [Devices & Sync](/devices). Sync has it
 The recovery phrase rebuilds **your** identity only. An agent's address also depends on the Mac it was created on, which is saved with the agent, not in the phrase. To keep an agent's address on a wiped Mac, keep a copy of the agent alongside your phrase: a Time Machine backup of your Osaurus folder, or an exported agent file.
 :::
 
-**Reset Identity** in the Danger Zone starts over with a brand-new identity. Your identity is never replaced without you asking.
+**Reset Identity** in the Danger Zone starts over with a brand-new identity. The active identity uses one iCloud Keychain slot, so a change can also reach the other Macs using that Keychain.
+
+### Switch back to a previous identity
+
+Each Mac keeps a local copy of identities it creates, restores, or reads. Open **Settings → Osaurus ID → Danger Zone → Switch to a Previous Identity → Choose…**. In **Previous Identities**, choose **Unlock to compare** to see which identity matches this Mac's agents and access keys, then click **Switch** for the one you want. If Osaurus detects that your agents match an older identity, the banner may offer **Switch back** directly.
+
+Switching replaces the active master and syncs that change to other Macs using the same iCloud Keychain. Agents that don't match get new addresses, and incompatible access keys are revoked. The archive itself never syncs and survives **Reset Identity**. Use **Forget** to remove a local archived copy. If the identity was never archived on this Mac, use its recovery phrase.
 
 ## Troubleshooting
 

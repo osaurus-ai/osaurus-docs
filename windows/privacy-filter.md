@@ -6,9 +6,11 @@ description: Before a message goes to a cloud model, Osaurus for Windows replace
 
 # Privacy Filter on Windows
 
-Before a message goes to a [cloud model](/glossary#cloud-model), the [Privacy Filter](/glossary#privacy-filter) replaces personal details (email addresses, phone numbers, names, card numbers, and anything else you tell it to catch) with placeholders such as `[EMAIL_1]`. The provider only ever sees the placeholder. When the reply comes back, Osaurus puts the real values back in, on your PC.
+Before a message goes to a [cloud model](/glossary#cloud-model), the [Privacy Filter](/glossary#privacy-filter) replaces the personal details it detects with placeholders such as `[EMAIL_1]`. The provider sees those placeholders in place of the redacted values, along with the rest of the request. When the reply comes back, Osaurus puts the real values back in on your PC.
 
-It's **on by default** for every model that doesn't run on your PC, including Claude Code, GitHub Copilot, and Antigravity, and a teammate's shared agent in a [workspace](/windows/workspaces). Models that run on your PC are never filtered, because nothing leaves it. Settings are in **Settings → Privacy → Privacy filter**.
+It's **on by default** for cloud providers, including Claude Code, GitHub Copilot, and Antigravity, and for a teammate's shared agent in a [workspace](/windows/workspaces). Osaurus's built-in local inference is not filtered. Settings are in **Settings → Privacy → Privacy filter**.
+
+Redaction does not encrypt the chat turn. Windows does not support [end-to-end encryption for Osaurus Cloud model requests and replies](/cloud-encryption).
 
 :::warning[It won't catch everything]
 The filter is a safety net, not a guarantee. It can miss personal details, especially names, addresses, and anything written in an unusual way or in a language other than English, and it can replace text that isn't personal. Check the card before you send, add [your own rules](#your-own-rules) for details it should always catch, and for anything that must never leave your PC, use a [model that runs on it](/windows/models) instead.
@@ -38,7 +40,7 @@ Under **What to look for**:
 
 Turn off a kind and it's neither replaced nor checked for.
 
-It also catches values a label names, such as what follows "Password:", "Customer ID:", or "Date of birth:", because those are hard to spot by their shape alone.
+It also looks for values following labels such as "Password:", "Customer ID:", or "Date of birth:", because those are hard to spot by their shape alone.
 
 ### Names, addresses and ID numbers
 
@@ -76,6 +78,12 @@ An Ollama or LM Studio server you added as a provider counts as a cloud provider
 
 **Settings → Insights → Privacy** shows where your requests went and how many values were protected; it counts, it doesn't show the values. See [Insights](/windows/data-and-privacy#insights).
 
+## Tool calls and long IDs (1.0.5 source)
+
+The filter can protect already-known sensitive values in JSON tool-call arguments and results, including property names and numeric values. It checks structured tool content even when the first substitution pass hasn't changed it. If a value that should have been replaced remains, the send is blocked and the message identifies where it was found, without showing the value.
+
+Labeled IDs are checked through the end of the value so a long account ID isn't partially replaced and then rejected. The on-device detector also checks that a reported email address or link has the expected shape, reducing false matches. These checks do not make the filter a guarantee.
+
 ---
 
 ## Under the hood
@@ -83,7 +91,6 @@ An Ollama or LM Studio server you added as a provider counts as a cloud provider
 - Placeholders are numbered per kind and kept for the whole conversation, so the same value always gets the same placeholder: `[EMAIL_1]`, `[PHONE_1]`, `[PERSON_1]`, `[ADDR_1]`, `[ACCT_1]`, `[URL_1]`, `[DATE_1]`, `[SECRET_1]`, or a rule's own name. The provider is told what the placeholders are, so it keeps them intact.
 - The whole request is scanned, not just the latest message. What the provider has already received is sent again unchanged, so its prompt cache keeps working.
 - A value you let go as typed is left whole everywhere it appears, even where a protected value sits inside it.
-- Tool-call arguments and JSON results are read as values, not text, and restored before a tool runs.
-- If anything that should have been replaced survives, the send is blocked.
+- Tool-call arguments and JSON results are handled as structured data. Placeholders in arguments are restored on this PC before the tool runs.
 - With **Refuse requests that cannot ask me** on, an API request that would need a review is answered with HTTP 422 `privacy_filter_review_required`. With **Always, or refuse to send** selected and the model not installed, a cloud request fails with 503.
 - The detection models are Rampart (CC BY 4.0) and Rampart Edge (CC0) from National Design Studio, running on ONNX Runtime.

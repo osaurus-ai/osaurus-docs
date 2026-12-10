@@ -6,9 +6,7 @@ description: How Osaurus keeps your data on your Mac, what can leave it and when
 
 # Security & Privacy
 
-> **What is yours is yours.** Not "by default." Not "we don't sell it." Physically, on your Mac.
-
-Osaurus keeps your chats, [memory](/glossary#memory), and settings on your Mac. Some things leave it only when you choose features that need the internet, like [cloud models](/glossary#cloud-model), syncing with your other devices, or [Remote Access](/glossary#remote-access). This page explains what stays, what can leave, and how to control it. You don't need to read the technical pages to trust Osaurus; start here.
+Osaurus stores your chats, [memory](/glossary#memory), and settings on your Mac. Some features send data off it, including [cloud models](/glossary#cloud-model), device sync, and [Remote Access](/glossary#remote-access). This page explains what stays, what can leave, and who can read it.
 
 ## Get started: lock things down
 
@@ -17,7 +15,7 @@ A few settings make the biggest difference. Open Settings with the gear icon at 
 1. **Turn on FileVault** in macOS **System Settings → Privacy & Security → FileVault**. [FileVault](/glossary#filevault) encrypts your whole disk, including everything Osaurus stores.
 2. **Optionally encrypt Osaurus's data too.** If you share your Mac account or don't use FileVault, go to **Settings → Privacy & Security → Data & Storage** and turn on **Encrypt Local Data at Rest (SQLCipher)**. [Storage details →](/storage)
 3. **Use local models for private work.** A [local model](/glossary#local-model) runs on your Mac, so what you type doesn't leave it.
-4. **Hide personal details from cloud models.** Turn on the [Privacy Filter](/privacy-filter) in **Settings → Privacy & Security → Privacy Filter**.
+4. **Choose how to protect cloud chats.** Pick an [Encrypted Osaurus Cloud model](/cloud-encryption) to keep successful encrypted turns unreadable to the Router, or turn on the [Privacy Filter](/privacy-filter) to hide selected details before a model sees them.
 5. **Choose what you share with us.** In **Settings → Privacy & Security → Data Collection**, decide whether to send anonymous usage data and crash reports. [Details →](/telemetry)
 6. **Back up your recovery phrase** from **Settings → Osaurus ID**. See [Osaurus ID](/identity).
 
@@ -25,9 +23,9 @@ A few settings make the biggest difference. Open Settings with the gear icon at 
 
 Osaurus is **local-first**, and that's not a marketing line. The chat window, your memory, your installed [plugins](/glossary#plugin), and your [Osaurus ID](/glossary#osaurus-id) all run on your Mac. If you only use local models, your conversations stay on your own devices.
 
-When you use a cloud model or [provider](/glossary#provider) (like OpenAI or Anthropic), the messages and conversation you send in that chat go to that company. Your stored chats, memory, Osaurus ID, and voice audio stay with you, whichever model you use.
+When you use a cloud model, the request goes off your Mac for processing. With a standard cloud connection, the receiving service can read what you send. On an [end-to-end encrypted Osaurus Cloud turn](/cloud-encryption), your Mac locks the contents so that only the verified model enclave can open them. Osaurus Router can't read the prompt or reply.
 
-We built Osaurus so that even **we**, the people who make it, can't read your data. It lives on your devices, not on our servers. Your Osaurus ID's secret key is in *your* iCloud [Keychain](/glossary#keychain). The code is fully open for anyone to check. There are no backdoors, and we couldn't add one without people noticing.
+Your Osaurus ID's secret key stays in *your* iCloud [Keychain](/glossary#keychain). You can inspect the app's code to see how it handles your data.
 
 ## What stays on your Mac
 
@@ -44,7 +42,7 @@ We built Osaurus so that even **we**, the people who make it, can't read your da
 
 **About encryption at rest:** apart from chats, Osaurus stores its data as ordinary database files. They're encrypted on disk only when **macOS FileVault** is on, or when you turn on Osaurus's optional database encryption. Without either, someone with access to your Mac account or your disk could read them.
 
-**Separate spaces.** You can keep a second, separate copy of Osaurus on the same Mac, for example one for work. Use the Dock menu's **Space:** item to make one. Each space has its own chats, agents, settings, and Keychain entries. Spaces other than the default one don't sync through iCloud. [Storage →](/storage)
+**Separate Instances.** You can keep a second Osaurus environment on the same Mac, for example one for work. Right-click Osaurus in the Dock and open **Instance:** to make one. Each Instance has its own chats, agents, settings, and Keychain entries. Only the default Instance uses iCloud Keychain sync. These are separate from the [Spaces widget boards](/spaces) in the main window. [Storage →](/storage)
 
 ## Identity that's signed and checkable
 
@@ -84,7 +82,8 @@ We owe you an honest list:
 
 | Feature | What can leave | How to control it |
 |---|---|---|
-| **Cloud models and providers** | The messages and conversation you send to that company | Use local models or Apple's on-device **foundation** model, or turn on the [Privacy Filter](/privacy-filter) to hide personal details first |
+| **[Encrypted Osaurus Cloud chats](/cloud-encryption)** | The encrypted chat request and reply, plus readable routing and billing details | Look for **Encrypted**. Some failures cause the turn to use the standard route. For prompts that must stay on the Mac, use a local model |
+| **Standard cloud chats** | The model request, including the conversation context needed for the reply. Osaurus Router can read the content it forwards on its standard route | Use the [Privacy Filter](/privacy-filter) to hide selected details before sending |
 | **Cloud image and video generation** | Your description and, for image-to-video, the source image | Use a local image model for offline work. Osaurus always shows the cost and asks first; it never silently switches to a cloud service |
 | **[Devices & Sync](/devices)** | Your chats, copied to your own Macs and iPhone, end-to-end encrypted so only your devices can read them | Off until you link a device. **Same Network** keeps it on your Wi-Fi. **Anywhere (Beta)** passes the encrypted data through Osaurus sync servers, which can't read it. Chats run in the background stay **This Mac only**. Removing a device offers **Remove and Change Phrase**, because a removed device still knows the old phrase |
 | **[Remote Access](/remote-access)** | Messages to and from one agent, through Osaurus's [relay](/glossary#relay) | Off for each agent until you confirm **Turn on remote access?** Osaurus-to-Osaurus traffic (teammates, guests) is [end-to-end encrypted](/glossary#end-to-end-encryption), so the relay can't read it. Other apps use regular HTTPS to the relay, so the relay can see that traffic |
@@ -129,7 +128,7 @@ Publishing always signs the page with your Osaurus ID. **Take Down…** turns th
 
 ### See for yourself in Insights
 
-**Settings → Insights** shows the [activity log](/glossary#activity-log): a record of everything Osaurus did, including local model requests, cloud model calls, web searches, messages sent to chat apps, workflow runs, and the times Osaurus asked you something. Each entry is marked **Local** or **Cloud**, with where it went and how much was sent.
+Open **Insights** from the left navigation rail to see the local [activity log](/glossary#activity-log). It covers local model requests, cloud model calls, web searches, messages sent to chat apps, workflow runs, and the times Osaurus asked you something.
 
 - The **Left this Mac** count shows at a glance what went out.
 - **Interactions** shows who asked you for something and where you answered (**In the app**, **Desktop**, or **iPhone**).
@@ -175,12 +174,11 @@ To be very clear:
 - Your **Osaurus ID's secret key.** It's in *your* iCloud Keychain.
 - Your **database encryption key** (if you turned it on). It's in *your* macOS Keychain and never leaves this Mac.
 - **Your Vault.** Passwords and API keys stay in this Mac's Keychain.
-- **Your conversations.** They're stored on your devices. When you sync with **Anywhere (Beta)**, our sync servers pass along scrambled data they can't read. When you use a cloud model, your messages go to that model's company, not to us. When you use Osaurus's hosted [Osaurus Cloud](/glossary#osaurus-cloud) models, our [Osaurus Router](/glossary#osaurus-router) passes them to the model; its billing records keep only details like cost and timing, never your messages. When other apps use Remote Access, our relay passes those messages along (Osaurus-to-Osaurus traffic stays encrypted).
+- **Chat content on an encrypted route.** Our sync servers can't read chats they relay between your devices. Our Router can't read the request or reply on an [encrypted Cloud turn](/cloud-encryption). Our Remote Access relay can't read Osaurus-to-Osaurus traffic over the [Secure Channel](/secure-channel).
 - **Your voice recordings.** Audio is turned into text on your Mac and never saved. The text becomes an ordinary chat message.
 - The **names of your agents**, the **skills** you've imported, or the **plugins** you've installed, unless you publish them.
-- **Anything that identifies you.** The only data sent automatically is anonymous analytics (after you agree) and crash reports, and you can turn both off. See [Telemetry](/telemetry).
 
-Beyond that, the only data we see is what *you choose* to share: a workflow you publish, your Osaurus ID handle, or what you post in a public GitHub issue, Discord message, or email.
+On the standard Cloud route, Osaurus Router can read the content it forwards, even though its billing records keep only usage details. Regular HTTPS traffic from other apps using Remote Access isn't end-to-end encrypted through our relay. You can also choose to share data, for example by publishing a workflow or submitting a support report. See [Telemetry](/telemetry) for the separate analytics and crash-report controls.
 
 ## Reporting a security issue
 
@@ -209,7 +207,7 @@ We reply within 72 hours and work on a fix. If you'd like, we'll credit you in t
 | Voice transcription | On-device (FluidAudio) | Interim audio buffers are memory-only; text you send is stored like any other message |
 | Downloaded models | `~/MLXModels/` | Local files (model weights aren't sensitive on their own) |
 | Activity log (Insights) | `~/.osaurus/activity/` | SHA-256 hash chain makes edits and deletions detectable; same at-rest controls as other stores |
-| Extra spaces | `~/.osaurus-spaces/<id>/data/` | Same layout as `~/.osaurus/`; own Keychain entries, which don't sync through iCloud |
+| Extra Instances | `~/.osaurus-instances/<id>/data/` (or `~/.osaurus-spaces/<id>/data/` for an existing legacy directory) | Same layout as `~/.osaurus/`; own Keychain entries, which don't sync through iCloud |
 
 Since 0.21.0, local data is stored as plaintext SQLite by default and protected at rest only by macOS FileVault. That's the most reliable setup, with no app-managed key that can go missing. Opting in to SQLCipher encrypts every database with a 32-byte key in your Keychain, and large attachments are AES-GCM-encrypted into content-addressed `.osec` files. [Storage →](/storage)
 
@@ -220,6 +218,7 @@ Since 0.21.0, local data is stored as plaintext SQLite by default and protected 
 - Each **device** has a hardware-bound ID (Secure Enclave / App Attest attestation).
 - External tools, MCP clients, and remote agents authenticate with **`osk-v1` access keys**: master-wide or single-agent scope, 30/90/365-day or no expiry, revocation checked on every request.
 - Agent-to-agent traffic over the [Secure Channel](/secure-channel) is end-to-end encrypted and sequence-numbered against replays. Your own devices use osaurus-sync's separate end-to-end channel instead.
+- [Encrypted Cloud chat](/cloud-encryption) uses a separate connection from your Mac to a verified model enclave.
 - **Log in with Osaurus** signs a single-use, five-minute challenge for one allowlisted site; the site receives the master address and Osaurus ID only.
 
 [Identity Cryptography →](/identity-internals)
@@ -242,7 +241,7 @@ Sandbox runtime artifacts (the GHCR image, the production Kata kernel, vminit, a
 - **Working Folder:** a machine-local security-scoped bookmark that never crosses the wire. Authenticated remote agent runs can only read and edit files inside it; shell, git commit, and undo stay denied, and a stale bookmark fails closed.
 - **Pairing credentials:** keys issued through relay invites (`/pair-invite`) are agent-scoped and expire in 90 days by default. The iPhone no longer pairs over HTTP: it joins your Sync account, and its secrets reach the Mac sealed to a one-use key.
 - **Removed sync devices:** other devices turn away a removed device's sessions, but a device that wasn't wiped still holds the account secret, so **Remove and Change Phrase** replaces the account identity. **Remove Only** is for a wiped device.
-- **Privacy Filter:** fail-closed; the exact post-redaction bytes are captured in Insights.
+- **Privacy Filter:** when enabled and applicable, it blocks a request if required redactions fail. Insights can keep a local capture for review, subject to your activity log settings.
 - **Reproducible builds:** SPM dependencies are pinned to commits; CI is pinned to a specific Xcode version.
 
 ### Activity log

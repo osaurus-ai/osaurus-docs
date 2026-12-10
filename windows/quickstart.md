@@ -6,6 +6,8 @@ description: First launch of Osaurus for Windows. Answer a few questions, review
 
 # Quick Start on Windows
 
+This guide follows the [Windows 1.0 series](/windows). The public Store beta may show different first-run screens.
+
 The first time you open Osaurus, a short setup asks five quick questions and builds a team of [agents](/glossary#agent) around what you do. It takes about two minutes, every question can be skipped, and nothing is set up until you've seen the whole plan and said yes.
 
 ## First launch
@@ -26,15 +28,17 @@ Use **Back** to change an earlier answer, and **Skip setup** at the top right to
 3. **Where do you keep your work?** Click **Choose a folder…** to point Osaurus at it, or **Not now**. Osaurus looks at file names and types only, and opens nothing. **Keep it as a project** (on by default) keeps chats about that folder together in one [project](/windows/projects).
 4. **Anything you do on repeat?** Osaurus suggests routines it can run on a schedule, or when something changes in your folder. None is picked for you: each says what it may do without asking, so tick only the ones you want. You can pause any of them later in **Settings → Automations**.
 5. **Where should the thinking happen?** Choose the [model](/glossary#model) your team runs on:
-   - **Only on this PC** (Most private): nothing you write leaves this computer. One download, then it works offline. Offered when your graphics card has 12 GB of memory or more; Osaurus says which model your PC can run and how fast.
-   - **Osaurus Cloud** (No download): runs on Osaurus's servers, so it's quick on any PC. Pay as you go, with your balance shown in each chat. Names, numbers and addresses it spots are swapped out before anything is sent.
-   - **My ChatGPT or Claude plan** (Already paying?): sign in with the plan you already pay for, with the same swapping. Claude needs the Claude Code app on this PC.
+   - **Only on this PC** (Most private): the model runs locally after it downloads. In 1.0.4, setup recommends a model on PCs with at least 12 GB of graphics memory and shows its estimated speed.
+   - **Osaurus Cloud** (No download): uses hosted models through Osaurus Router. Pay as you go, with your balance shown in each chat. The [Privacy Filter](/windows/privacy-filter) replaces the details it detects before sending; this is not [end-to-end Cloud encryption](/cloud-encryption).
+   - **My ChatGPT or Claude plan** (Already paying?): sign in with the plan you already pay for. The same Privacy Filter applies. Claude needs the Claude Code app on this PC.
 
    Osaurus preselects what fits your PC. Click **See the plan**. (**Decide later** works like skipping setup: see [Skipping setup](#skipping-setup).)
 
+**1.0.5 source:** Setup offers only Raptor 0.7 4B as the local model. It reuses a compatible build already on disk or picks one that can run on your PC, including a build that fits partly in system memory. That is the same model the first screen can download. The choice shows how it fits instead of an estimated speed; if no Raptor build fits, pick a cloud option or add a different model later in **Settings → Models**.
+
 ### The plan
 
-**Here's what I'd set up for you** lists your team and everything else setup will do: the routines you ticked, your folder or project, and the model. Each line has a switch, so you can leave anything out. Before the plan, each routine you ticked is shown once more, in full, with **Confirm** or **Leave out**.
+**Here's what I'd set up for you** lists your team, the routines you ticked, your folder or project, and the model. Optional changes have switches. In the 1.0.5 source, items setup always creates are marked **Included**. Before the plan, each routine you ticked is shown once more, in full, with **Confirm** or **Leave out**.
 
 - **Show the exact changes** shows the exact settings Osaurus will apply. Nothing has changed yet.
 - **Set it up** applies the plan.

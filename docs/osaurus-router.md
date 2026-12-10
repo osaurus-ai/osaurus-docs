@@ -33,11 +33,12 @@ The Osaurus Cloud list in the picker shows your favorites plus the model you're 
 
 - Search by model or company.
 - Filter by **Category** or **Context** (how much text a model can keep in mind at once).
+- Look for the **Encrypted** badge on models that support [end-to-end encrypted chats](/cloud-encryption).
 - See each model's starting price in credits.
 
 Selecting a model closes the browser; starring one keeps it open. **Manage Credits** opens your account controls.
 
-If you have no favorites yet, Osaurus adds a few starter models once (DeepSeek V4.1 Flash, Claude Opus 5.5, and GPT-6 Astra). If you remove a starter, it stays removed, and your own favorites are never changed.
+If you have no favorites yet, Osaurus adds a few starter models once, including supported encrypted models when available. If you remove a starter, it stays removed.
 
 ## Credits
 
@@ -93,10 +94,12 @@ Occasionally Osaurus shares news — launches, events, heads-ups — through the
 
 ## Your privacy
 
-Osaurus Router keeps track of what you're billed for, but **never what you said**. Your messages, the AI's replies, and anything your tools send or receive are never saved in billing records — only details like which model ran, how much text it processed, and the cost.
+**On an [end-to-end encrypted turn](/cloud-encryption), Osaurus Router can't read what you send or what the model replies.** Your Mac locks the request so only the verified model enclave can open it. Look for an **Encrypted** model in the picker. Not every model supports this, and a turn can use the standard route if encryption fails before output starts.
+
+On the standard route, the Router can read the content it forwards. In either case, billing records don't save message text, replies, or tool payloads — only details like which model ran, how much text it processed, and the cost. That's a billing policy, separate from encryption.
 
 - **No double charges.** If a connection drops and Osaurus retries automatically, you're only billed once. Clicking **Retry** yourself starts a new, separately billed run.
-- **A copy of your bills stays on your Mac.** This helps support sort out "I was charged but saw nothing" without any of your chats leaving your Mac. You can export it, without your conversations, from the Dashboard.
+- **A copy of your bills stays on your Mac.** You can export billing details from the Dashboard to help support investigate a charge without sharing the conversation.
 
 Osaurus also keeps background requests to a minimum. It only contacts the Router when you do something or open a screen that needs it, not on a timer. Each request to your account appears in [Insights](/glossary#insights).
 
@@ -105,6 +108,7 @@ Osaurus also keeps background requests to a minimum. It only contacts the Router
 - **No Osaurus Cloud models in the picker?** Check that **Use Osaurus Router** is on in **Settings → Osaurus ID → Wallet & Credits** and that you're online. Osaurus reconnects on its own after sleep or a dropped connection.
 - **A request is refused for lack of credits?** Add credits from the credits button in the message box or with **Add Credits** in **Settings → Osaurus ID → Wallet & Credits**. A workspace chat draws from the workspace pool, so that pool may need topping up instead.
 - **An empty answer?** If a model finishes without writing anything, Osaurus shows a notice instead of an empty bubble. Try again or pick another model.
+- **Still stuck?** Open the question mark in the main window and choose **Report a Problem → Osaurus Cloud**. **Review and Send → What's Included** shows what will be shared before you submit it. Replies appear under **Your Reports** in Help.
 
 ---
 
@@ -123,7 +127,7 @@ Router is an OpenAI-compatible remote [provider](/glossary#provider). Its availa
 
 - **Output length.** If a request doesn't set `max_tokens`, Osaurus sends a sensible default so a long agent run isn't silently cut off by an upstream cap.
 - **No silent empty answers.** A response that finishes without visible text shows an explicit empty-response notice.
-- **Prompt caching.** Every turn of a conversation — including agent-loop tool rounds — carries a session-scoped `prompt_cache_key` (`osaurus-session-{id}`). Router forwards it to upstreams with keyed prompt caches (and adds Anthropic cache markers itself), then bills cached input at the discounted rate. The split shows as **"N cached · P%"** in the chat's Credits card (for this session), as a cached-input total in Credits activity when non-zero, and on each activity row.
+- **Prompt caching.** On the standard chat route, turns carry a session-scoped `prompt_cache_key`. The Router forwards the key to upstreams with keyed prompt caches (and adds Anthropic cache markers itself), then bills cached input at the discounted rate. The encrypted chat route doesn't forward this key. Cache usage, when reported, appears in Credits activity.
 
 ### Code redemption details
 
@@ -139,7 +143,7 @@ Scripts and status-bar tools on your Mac can read the balance with [`GET /credit
 
 ### Background request policy
 
-Signed Router account calls appear as rows in **Settings → Insights**, so Osaurus asks the Router only when you act or open a surface, not on a timer. Switching back to the app doesn't refresh anything except a pending Stripe top-up or workspace confirmation; the composer's credits chip reuses a balance up to five minutes old; and workspace sync stays off until your account belongs to a workspace.
+Signed Router account calls appear as rows in **Insights** in the navigation rail. Account requests generally happen when you act or open a screen that needs them. Switching back to the app can refresh a pending top-up or workspace confirmation, and workspace sync stays off until your account belongs to a workspace.
 
 The announcements check is unauthenticated, sends no account data, and isn't logged to Insights.
 

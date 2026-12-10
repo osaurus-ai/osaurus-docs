@@ -1,28 +1,28 @@
 ---
 title: Installing Osaurus for Windows
 sidebar_label: Installation
-description: Install Osaurus for Windows from the Microsoft Store. It's free, updates itself, and keeps your data in one folder on your PC.
+description: Install the public Osaurus Beta for Windows, check which version you have, and find the Windows 1.0 system requirements and data folder.
 ---
 
 # Installing Osaurus for Windows
 
-Osaurus for Windows is a free app from the Microsoft Store, for Windows 11. Install it like any Store app; the Store keeps it up to date after that.
+The public Microsoft Store listing for Windows 11 is **Osaurus Beta 0.1.10.0**. It does not install a 1.0-series build. The setup and feature guides on this site describe the [Windows 1.0 series](/windows), so the beta may look different or lack a feature described here.
 
 <div style={{textAlign: 'center', margin: '2rem 0'}}>
-<a href="https://apps.microsoft.com/store/detail/9P2W5T5WTTZ1?cid=OsaurusDocs" class="button button--primary button--lg">Get it from the Microsoft Store</a>
+<a href="https://apps.microsoft.com/detail/9P2W5T5WTTZ1?cid=OsaurusDocs" class="button button--primary button--lg">Get Osaurus Beta</a>
 </div>
 
 ## Get started
 
-1. **Open the Store page** with the button above, or search for **Osaurus** in the Microsoft Store app.
+1. **Open the Store page** with the button above, or search for **Osaurus Beta** in the Microsoft Store app.
 2. Click **Get** (or **Install**).
-3. **Open Osaurus** from the Start menu. A short setup asks a few questions and builds your first team of [agents](/glossary#agent). See [Quick Start](/windows/quickstart).
+3. **Open the app** from the Start menu. If you have a separate 1.0-series build and want to follow its first-run setup, see [Quick Start](/windows/quickstart).
 
 You don't need to install anything else first: everything Osaurus needs comes in the package. Local AI models are downloaded later, when you choose one.
 
 ### Install with winget
 
-If you'd rather use a terminal, Osaurus can be installed with [winget](https://learn.microsoft.com/windows/package-manager/winget/), Windows's package manager:
+The same Store beta can be installed with [winget](https://learn.microsoft.com/windows/package-manager/winget/), Windows's package manager:
 
 ```powershell
 winget install 9P2W5T5WTTZ1 -s msstore --accept-package-agreements
@@ -32,9 +32,11 @@ winget install 9P2W5T5WTTZ1 -s msstore --accept-package-agreements
 
 ## System requirements
 
+For the Store beta, check the listing's requirements. The following apply to the 1.0-series guides:
+
 - **Windows 11**, on an x64 or ARM64 PC
-- **Free disk space** for each [local model](/glossary#local-model) you download. Most take a few gigabytes; the starter model, Raptor 0.7 4B, is about 3.4 GB.
-- **A graphics card is optional.** To run Osaurus's recommended model on this PC, setup looks for a graphics card with 12 GB of its own memory (VRAM) or more. Without one, setup suggests [Osaurus Cloud](/glossary#osaurus-cloud) instead, and you can still download smaller models later. [Cloud models](/glossary#cloud-model) need only an internet connection.
+- **Free disk space** for each [local model](/glossary#local-model) you download. Most take a few gigabytes; the download size depends on the build.
+- **A graphics card is optional.** In 1.0.4, setup looks for 12 GB of graphics memory (VRAM) to recommend a local model. Without a recommendation you can use [cloud models](/glossary#cloud-model) with an internet connection or add a smaller local model manually. See [first-run model selection](/windows/quickstart#the-five-questions) for the 1.0.5 source changes.
 
 A few features need more:
 
@@ -47,9 +49,9 @@ A few features need more:
 
 ## Updates
 
-The Microsoft Store updates Osaurus automatically. After an update, a **New in …** line appears under the message box of a new chat; click it to read what changed.
+The Store delivers updates for the Store build when they are published there. **Check for updates** opens the Store's downloads and updates page; it does not install a version just because that version is documented here.
 
-To see your version, open **Settings** (bottom of the sidebar) and click **About**, at the foot of the section list. The version is at the top, with **Check for updates**, which opens the Store's downloads and updates page. Below it, every release's notes are listed, newest first.
+To see the version of a 1.0-series build, open **Settings → About**. For the Store package, you can also check Windows **Settings → Apps → Installed apps**. **About** lists the build's version notes; updates with an announcement also show a **New in …** line in a new chat.
 
 ## Start at sign-in
 

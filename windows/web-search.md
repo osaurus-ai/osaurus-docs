@@ -6,7 +6,7 @@ description: How agents search the web and read pages in Osaurus for Windows —
 
 # Web Search on Windows
 
-Agents can search the web and read pages. Reading a page always works. Searching needs one of two things: Osaurus Cloud search, or a search provider you set up. Both are in **Settings → Tools → Web search**.
+Agents can read accessible web pages without a search provider. Searching needs one of two things: Osaurus Cloud search, or a search provider you set up. Both are in **Settings → Tools → Web search**.
 
 The Mac app also has free built-in search that needs no setup; Windows doesn't. If neither option below is set up, agents can still read pages you give them, but can't search.
 

@@ -331,7 +331,10 @@ The local restore path is a **24-word BIP39 mnemonic** that round-trips the 32-b
 
 - **Encode:** 256 bits of entropy + the high 8 bits of `SHA-256(entropy)` as checksum = 264 bits = 24 × 11-bit indices into the canonical English BIP39 wordlist (2048 words)
 - **View:** **Settings → Osaurus ID → Master Address → View recovery phrase** (the phrase is cached in the Keychain via `MasterMnemonicStore`, or derived on demand from the master key)
-- **Restore:** **Settings → Osaurus ID → Danger Zone → Restore From Recovery Phrase** — validates the checksum, re-installs the master key into the Keychain, and existing agents and access keys start working again
+- **Restore:** **Settings → Osaurus ID → Danger Zone → Restore From Recovery Phrase** validates the checksum, installs the master key in the Keychain, and reconciles this Mac's agent addresses and access keys.
+- **Switch:** **Settings → Osaurus ID → Danger Zone → Switch to a Previous Identity** unlocks a copy in this Mac's Keychain archive and uses the same restore engine, without requiring the phrase.
+
+`MasterKeyArchive` keeps a separate, non-synchronizable Keychain item per master address this Mac has created, restored, or read. Listing uses attributes only; loading an archived seed requires authentication. The archive survives **Reset Identity**; **Forget** removes the local archive item, not the live master. Restore and switch both replace the active synced Keychain slot and preserve the device ID. They rederive mismatched agent addresses and revoke incompatible access keys while reporting reconciliation failures.
 
 ### What the phrase does and doesn't recover
 
@@ -346,7 +349,7 @@ The path lives in the agent JSON on disk (`~/.osaurus/agents/<id>.json`) and any
 
 ### Identity drift and scope repair
 
-The Osaurus ID page checks persisted derivatives against the current master and surfaces a banner when agent addresses or access keys reference a previous master. Each agent is checked against **its own** derivation (v1 or v2), so a legacy agent isn't flagged just because the v2 derivation at the same index differs.
+The Osaurus ID page checks persisted derivatives against the current master and surfaces a banner when agent addresses or access keys reference a previous master. It can offer **Switch back** when an archived identity matches. Each agent is checked against **its own** derivation (v1 or v2), so a legacy agent isn't flagged just because the v2 derivation at the same index differs.
 
 If an older build re-saved a v2 agent without its `agentDeviceScope`, but the v2 derivation under *this* device's scope reproduces the stored address exactly, the scope is written back automatically — no address, index, or key changes — and the view reports "Restored the device scope for N agent address(es) saved by an older version. No keys were changed." A dropped scope diagnosed on a *different* device stays flagged, since nothing lossless can be done there.
 

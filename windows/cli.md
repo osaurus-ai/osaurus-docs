@@ -26,7 +26,7 @@ You don't have to open Osaurus first. A command that needs the server starts Osa
 
 ## Installation
 
-Installing Osaurus from the Microsoft Store also registers `osaurus` as an **app execution alias**. Windows puts the alias in `%LOCALAPPDATA%\Microsoft\WindowsApps`, which is on your `PATH` by default, so the command works in any new terminal window.
+The Osaurus app package registers `osaurus` as an **app execution alias**. Windows puts the alias in `%LOCALAPPDATA%\Microsoft\WindowsApps`, which is on your `PATH` by default. Check `osaurus version`: this page describes the [Windows 1.0 series](/windows), and the older Store beta may not have every command or option listed here.
 
 - **Open a new terminal after installing.** A terminal that was already open keeps its old `PATH`.
 - **Each Windows account gets its own command.** The alias is registered for every user who signs in, the first time they do.
@@ -40,19 +40,19 @@ osaurus version
 
 ## Bring your Mac setup over
 
-A configuration exported from Osaurus on a Mac applies on Windows: providers, agents, MCP servers, and settings.
+Windows can import supported settings from a Mac configuration, including providers, agents and MCP servers. Run `plan` first; newer Mac exports can contain keys this build does not recognize.
 
 1. On the Mac, export it: `osaurus config export -o osaurus.yaml`.
 2. Copy the file to this PC.
 3. See what it would change: `osaurus config plan osaurus.yaml`.
 4. Apply it: `osaurus config apply osaurus.yaml`.
 
-Parts that work differently on Windows don't stop the rest. Each one is listed as a `note:` line saying what to do instead:
+Recognized settings that are not applicable on Windows can appear as `note:` lines. Some settings are refused when dropping them would make a policy less restrictive.
 
 | In the Mac document | On Windows |
 |---|---|
 | `memory` (the global memory switch and budget) | Not applied: set memory on each agent |
-| `tools` (tool policies) | Not applied: Windows remembers approvals per agent |
+| `tools` (tool policies) | Windows remembers approvals per agent. In the 1.0.5 source, an imported explicit `ask` or `deny` policy is refused when it can't be preserved |
 | `commands` (slash commands) | Not applied: commands are kept by the app |
 | `knowledge_collections` | Not applied: on Windows, shared files belong to a [project](/windows/projects) |
 | `plugins` (the Mac's native plugins) | Not applied: Windows uses sandbox plugins (`osaurus tools install`) |
@@ -145,7 +145,7 @@ The report's `diagnosis` line is one of:
 | `healthy` | Osaurus is running and answering | Nothing |
 | `server_stopped` | Osaurus is installed but not running | `osaurus serve` |
 | `port_held_by_another_program` | Something else is using Osaurus's port | Close that program, or change Osaurus's port |
-| `host_not_found` | The command can't find the Osaurus app | Reinstall Osaurus from the Microsoft Store |
+| `host_not_found` | The command can't find the Osaurus app | Check that the app and alias are installed for this Windows account. See [Installation](/windows/installation) for the public beta and version scope |
 
 It also counts bundle changes still queued. It exits with code 0 when the server is healthy and 1 otherwise.
 
@@ -297,7 +297,7 @@ Give each bundle its own `SERVICE` name, the bundle's `id`. A reference to anoth
 
 #### What Windows installs differently
 
-`validate` reports each of these as a warning or a note, and the rest of the bundle installs normally.
+`validate` reports how this build will handle each item. The **1.0.5 source** reads the Mac bundle format through macOS app version **1.0.8**; bundles declaring a newer minimum are refused. This does not make every setting from a 1.0.8 Mac configuration portable: review the plan for unsupported settings, including newer Mac channel fields.
 
 | In the bundle | On Windows |
 |---|---|

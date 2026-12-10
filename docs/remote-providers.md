@@ -10,6 +10,8 @@ This page is for developers and power users connecting cloud model providers to 
 
 Remote Providers connect Osaurus to external inference APIs (OpenAI, Anthropic, Open Responses, and compatible endpoints), so cloud models sit alongside your local MLX models — all behind the same Osaurus URL.
 
+These connections send requests to the configured endpoint. They aren't the [end-to-end encrypted cloud chat route](/cloud-encryption) available for eligible Osaurus Cloud models.
+
 ## Why this matters
 
 - One client connection (your script's OpenAI SDK pointed at Osaurus) reaches **every** model — local and cloud — by name
@@ -44,7 +46,6 @@ Osaurus ships first-class presets for the providers below — pick one and you o
 | **DeepSeek** | `api.deepseek.com` | 443 | `/v1` | OpenAI-compatible | API key |
 | **Fireworks AI** | `api.fireworks.ai` | 443 | `/inference/v1` | OpenAI-compatible | API key |
 | **MiniMax** | `api.minimax.io` | 443 | `/v1` | OpenAI-compatible | API key |
-| **Venice AI** | `api.venice.ai` | 443 | `/api/v1` | OpenAI-compatible | API key |
 | **Ollama** | `localhost` | 11434 | `/v1` | OpenAI-compatible | None (local) |
 | **Custom** | (you specify) | — | `/v1` | OpenAI-compatible | Optional |
 
@@ -61,6 +62,7 @@ Need something else? Use **Custom** for LM Studio, [OpenCode Zen / Go](#opencode
 | **OpenAI** | `/chat/completions` | OpenAI Chat Completions |
 | **Anthropic** | `/messages` | Anthropic Messages |
 | **Open Responses** | `/responses` | [Open Responses](https://www.openresponses.org) |
+| **Gemini** | `/models/{model}:generateContent` | Native Google Gemini format (streaming uses `:streamGenerateContent`) |
 
 ## Configuration options
 
@@ -86,9 +88,10 @@ Need something else? Use **Custom** for LM Studio, [OpenCode Zen / Go](#opencode
 | Setting | Description | Default |
 |---|---|---|
 | **Enabled** | Whether the provider is active | true |
-| **Auto-connect** | Connect automatically when Osaurus starts | true |
 | **Timeout** | Request timeout in seconds | 60 |
 | **Custom headers** | Additional HTTP headers | {} |
+
+New providers connect automatically; the edit sheet has no separate Auto-connect switch.
 
 #### Custom headers
 
@@ -181,9 +184,9 @@ Cached-token counts the provider reports back appear as an **"N cached"** chip i
 |---|---|---|
 | **Connected** | Green | Active connection, models available |
 | **Connecting** | Blue (animated) | Establishing connection |
-| **Disconnected** | Gray | Not connected |
-| **Disabled** | Gray | Manually disabled |
-| **Error** | Red | Connection failed (see error message) |
+| **Not Connected** | Gray | Not connected |
+| **Off** | Gray | Manually disabled |
+| **Needs Attention** | Warning | Connection failed; open the card for the cause and **Fix…** or **Try Again** |
 
 Enabled providers reconnect automatically after app updates, network recovery, and relaunch. Authentication or contract errors remain visible and require correction; transient transport failures retry without leaving the provider permanently unavailable.
 
@@ -258,6 +261,8 @@ Format:   Gemini
 
 Gemini text models get a **Reasoning Effort** control in the model picker, from a per-model list that follows Google's thinking docs. The levels differ by model (for example, Gemini 3 Pro offers Low and High; 3.6 Flash adds Minimal). Gemini 3 models send `thinkingConfig.thinkingLevel`; Gemini 2.5 models send a `thinkingBudget` of 1,024 / 8,192 / 24,576 tokens for Low / Medium / High. Unlisted Gemini revisions, and image, TTS, embedding, and live models, get no control rather than a guessed one. The control also appears for Gemini models reached through routes that forward it, such as OpenRouter.
 
+When a Google (Gemini) connection discovers **Nano Banana 3**, Osaurus lists it in the image composer and media pickers, not as a second ordinary chat model. Its **Thinking** setting is specific to image generation. Jobs run against Google's API using your Gemini key; see [Image & Video](/image-generation#cloud-images-and-videos) for the controls.
+
 ### Azure OpenAI Foundry
 
 ```
@@ -311,6 +316,8 @@ Auth:     API key (platform.minimax.io)
 
 ### Venice AI
 
+Venice no longer appears as an add-provider preset. An existing Venice connection can still work, or you can add it with the **Custom** preset:
+
 ```
 Host:     api.venice.ai
 Protocol: HTTPS
@@ -318,7 +325,7 @@ Base:     /api/v1
 Auth:     API key (venice.ai)
 ```
 
-Privacy-first, uncensored inference with no data retention. Compatible Venice media models can also appear as explicit remote image/video targets; media requests remain separately consented and constrained by their catalog metadata.
+Compatible Venice media models can also appear as explicit remote image/video targets. Media requests follow the provider's privacy terms and the operation's own approvals and constraints.
 
 ### Ollama
 
@@ -400,8 +407,8 @@ This file contains connection settings but **not** API keys or secret headers.
 
 | Action | How |
 |---|---|
-| **Edit** | Click the pencil icon on the provider card → modify → **Save**. Connection re-establishes with new settings. |
-| **Delete** | Click the trash icon → confirm. Removes the provider and its credentials from the Vault. |
+| **Edit** | Click the provider card header or choose **… → Edit…**, then **Save**. The connection re-establishes with the new settings. |
+| **Delete** | Choose **… → Delete…** and confirm. Removes the provider and its credentials from the Vault. |
 | **Enable/disable** | Toggle the switch on the provider card |
 
 ---

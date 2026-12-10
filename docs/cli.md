@@ -1,14 +1,14 @@
 ---
 title: CLI
 sidebar_label: CLI
-description: Command-line control of the Osaurus server, models, declarative configuration, Osaurus Bundles and their onboarding flags, MCP, and plugins.
+description: Run Osaurus workflows and agents from the terminal, connect MCP clients, and manage your server, models, configuration, bundles and tools.
 ---
 
 # CLI
 
 This page is for people who prefer the Terminal, or who script Osaurus from installers and automation.
 
-The Osaurus CLI controls your local LLM server, desired-state configuration, bundles, MCP tools, and models from the terminal. [Workflows](/workflows) have no `osaurus` subcommand: run them from the app, an [automation](/automations), or the [HTTP API](/api).
+The Osaurus CLI controls your local server, configuration, bundles, MCP tools and models. It can also run your saved [workflows](/workflows) and [agents](/agents) from the terminal.
 
 :::tip[On Windows?]
 The Windows app has its own `osaurus` command with the same command names and a few differences. See [CLI on Windows](/windows/cli).
@@ -56,6 +56,12 @@ ln -sf "$cli" "$bin/osaurus"
 ```
 
 Do not write into `$(brew --prefix)/bin` for a DMG install: Homebrew manages that directory. If the link uses `~/.local/bin`, add it to `PATH`. From a source checkout, `scripts/release/install_cli_symlink.sh --prefix <directory>` explicitly targets `<directory>/bin`; without `--prefix`, it follows the same `/usr/local/bin` then `~/.local/bin` order.
+
+### Command-Line Tool Access
+
+When a command needs permission, run it once in Terminal and click **Allow** on the Osaurus prompt. The CLI saves a local, owner-only token and reuses it across commands. You can revoke it under **Settings → Server → Overview → Command-Line Tool Access**.
+
+Non-interactive scripts can't bring up the approval prompt. Approve the CLI in Terminal first, or, for commands that accept a regular [access key](/identity), pass `--access-key` or set `OSAURUS_API_KEY`. Starting a saved workflow specifically requires the approved local CLI token, even with network exposure off.
 
 ## Commands
 
@@ -244,6 +250,38 @@ osaurus run gemma-4-e2b-it-4bit
 
 Starts an interactive REPL where you can chat with the model. Type `exit` or press Ctrl+C to quit.
 
+### osaurus workflow
+
+List, start and inspect runs of installed workflows:
+
+```bash
+osaurus workflow list
+osaurus workflow run "Morning Brief"
+run_id=$(osaurus workflow run "Research Brief" --text "Battery recycling" --no-wait)
+osaurus workflow status "$run_id" --json
+osaurus workflow runs "Morning Brief" --limit 5
+# To stop a run that is still active:
+osaurus workflow cancel "$run_id"
+```
+
+By default, `run` waits for the result. Pass repeatable `--input key=value` options for named form fields, or `--input-json file` for a JSON object (`--input-json -` reads from stdin). `--text` fills the main text field and can't be combined with those options. `--no-wait` returns after starting the run.
+
+If a waiting run asks for a form, an interactive terminal can answer it without echoing secret fields. Without a terminal, answer it in Osaurus. For `run` and `status`, exit code `0` means completed (or started with `--no-wait`), `1` means failed, cancelled or needs setup, and `3` means a form is waiting. Ctrl+C stops waiting without cancelling the workflow; use `cancel` to stop the run itself.
+
+### osaurus agent
+
+List agents or run one by name or ID. Use `default` for the agent Osaurus opens new chats with.
+
+```bash
+osaurus agent list --json
+osaurus agent run default -p "Summarize how a KV cache works"
+osaurus agent run Writer -p "Tighten this draft" --session notes < notes.txt
+```
+
+Piped input is appended to the prompt. The answer streams to stdout and tool activity goes to stderr; `--json` returns one object at the end. Use the same `--session` ID with the same agent to continue a conversation.
+
+For tools set to **Ask**, an approved CLI can show the prompt in the terminal while the card also appears in Osaurus. Answer in either place: allow once, allow for this run if offered, always allow, or deny. Without an interactive terminal, tools that need approval are declined and the CLI reports which ones. Tools that write files, run commands or control Mac apps can only run from the Osaurus app.
+
 ### osaurus bench
 
 Benchmark the running server: time-to-first-token, prefill tok/s, and decode tok/s per prompt size, reported as JSON tagged with hardware info.
@@ -262,10 +300,10 @@ Requires a running server (`osaurus serve`). `--tune-prefill` measures TTFT at e
 Start MCP stdio transport for connecting MCP clients.
 
 ```bash
-osaurus mcp [--access-key KEY] [--tools PATTERNS]
+osaurus mcp [--access-key KEY] [--tools PATTERNS] [--workflows PATTERNS]
 ```
 
-Proxies the MCP protocol over stdio to the running Osaurus server, auto-launching it if needed (without popping the main window). Local-only servers can rely on loopback trust; if **Server → Network exposure** or **Require Access Key for Local Admin Routes** is on, pass an [access key](/identity) with `--access-key` or the `OSAURUS_MCP_ACCESS_KEY` environment variable (also accepted: `OSAURUS_ACCESS_KEY`, `OSAURUS_API_KEY`, or a `Bearer …` value in `OSAURUS_MCP_AUTHORIZATION`).
+Proxies the MCP protocol over stdio, starting Osaurus if needed without opening the main window. The client can reuse the approved local CLI token. For regular MCP routes you can also pass an [access key](/identity) with `--access-key` or `OSAURUS_MCP_ACCESS_KEY` (also accepted: `OSAURUS_ACCESS_KEY`, `OSAURUS_API_KEY`, or a `Bearer …` value in `OSAURUS_MCP_AUTHORIZATION`).
 
 `--tools` limits which tools are exposed: comma-separated names, each optionally ending in `*` to match by prefix. Without it, every tool is proxied — 170+ definitions once plugins are loaded — so clients with a narrow purpose should scope it down. Excluded tools are hidden from `tools/list` and refused on call. An explicitly empty value (`--tools ""`) admits nothing.
 
@@ -273,6 +311,18 @@ Proxies the MCP protocol over stdio to the running Osaurus server, auto-launchin
 osaurus mcp --tools "osaurus_status,osaurus_list,osaurus_describe"
 osaurus mcp --tools "osaurus_*"
 ```
+
+Workflows aren't exposed by default. `--workflows` with a comma-separated selection (for example, `--workflows "Morning Brief"`) exposes matching `workflow_*` tools and `workflow_run_status`. An explicit `'*'` selects all installed workflows. The CLI must be approved to start runs. If a workflow returns `awaiting_user`, answer its form in Osaurus, then use `workflow_run_status` with the run ID.
+
+Install the stdio entry for Cursor, Claude Code, Claude Desktop or Codex from Terminal:
+
+```bash
+osaurus mcp install --client cursor --workflows "Morning Brief"
+osaurus mcp install --client claude-code --tools "osaurus_*"
+osaurus mcp uninstall --client cursor
+```
+
+The client names are `cursor`, `claude-code`, `claude-desktop`, and `codex`. Install uses the CLI's absolute path and asks for Command-Line Tool Access if needed. Other MCP entries are kept. Use `--print` to preview without changes; if Osaurus reports a conflicting entry, follow its instructions before replacing it. Restart the client after updating its configuration.
 
 **Use with MCP clients:**
 
@@ -517,7 +567,7 @@ Configure Osaurus using environment variables:
 | ---------------- | ----------------------- | ------------- |
 | `OSU_PORT`       | Server port number      | 1337          |
 | `OSU_MODELS_DIR` | Custom models directory | `~/MLXModels` |
-| `OSAURUS_API_KEY` | Access key for `osaurus config`, `osaurus import`, and `osaurus mcp` | none |
+| `OSAURUS_API_KEY` | Access key for commands that accept one; doesn't replace CLI approval for starting workflows | none |
 | `OSAURUS_MCP_ACCESS_KEY` | Access key for `osaurus mcp` (takes precedence) | none |
 
 **Example:**

@@ -29,11 +29,11 @@ For agents that make dozens of tool calls per session, these differences compoun
 
 The built-in agents each get a small, fixed tool surface.
 
-**Orchestrator** — it routes rather than doing the work, so it has no file tools and no `spawn_agent`:
+**Orchestrator** — it routes rather than doing the work, so it has no file tools:
 
 - `configurator_handoff` hands questions about Osaurus and settings changes to the Configurator, which runs behind the chat in the same turn.
 - `architect_handoff` hands building a workflow to the Architect.
-- `run_workflow` runs a saved workflow marked **Osaurus can run this for you**, a custom agent by name, or one of the built-in helpers (Research, Files, Browser, Code).
+- `run_workflow` runs a saved workflow marked **Osaurus can run this for you**, an allowed agent by name, or an available built-in helper.
 
 **Configurator** — the management surface:
 
@@ -46,7 +46,9 @@ The built-in agents each get a small, fixed tool surface.
 
 **Custom agents** — each [workflow](/workflows) turned on for an agent is a tool named `workflow_<slug>`. While it runs, the chat's tool card shows each step. Called over HTTP or MCP, a run that stops for a form returns `awaiting_user`, and the caller answers it through the [workflow run routes](/api).
 
-The same desired-state model is available through [`osaurus config`](/configuration), loopback HTTP, and YAML or JSON files. Security-sensitive controls such as autonomy ceilings, identity and pairing keys, privacy settings, and blanket tool approval remain UI-only.
+With **Delegate to subagents** on, a custom agent also gets `run_workflow` for its own allowed agents. See [Subagents](/subagents) for the call format and migration from `spawn_agent`. **Memory Recall** adds `search_memory` and `remember` in supported agent chats; `remember` saves one lasting fact and isn't available through direct HTTP/MCP tool calls or to delegated workers. See [Memory](/memory).
+
+The same desired-state model is available through [`osaurus config`](/configuration), loopback HTTP, and YAML or JSON files. Identity and pairing keys, privacy settings, and the global **Auto-Allow All Tool Calls** switch remain UI-only.
 
 ## Native plugin catalog
 
@@ -61,7 +63,7 @@ There is no global **Disable Tools** switch. Tool availability is configured per
 
 [Web search](/web-search), [browser automation](/browser-use), the clock (`get_current_time`), the calculator (`calculate`), [Computer Use](/computer-use), and the [Apple Apps](/apple-apps) tools (Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps & Location, Music, Shortcuts) ship as built-in capabilities rather than registry plugins. Apple app tools are off by default and turned on per custom agent under **Settings → Agents →** the agent **→ Abilities → Tools**, one group per app.
 
-`calculate(expression, angle_unit?)` evaluates one plain-text expression exactly, so agents don't do arithmetic in their heads. It handles `+ - * / ^ **` (and the Unicode ×, ÷, − signs), implicit multiplication, postfix `%`, `!`, and degrees, phrases like `15% of 80` and `200 + 15%`, thousands separators, hex/binary/octal literals, `;`- or newline-separated statements with variables, and an equation with one unknown (solved for all real roots). Integer arithmetic stays exact in 64 bits; roots show 12 significant digits. Errors come back as `invalid_args` on `expression` with a corrective message. Like `get_current_time`, it's available to the Orchestrator, custom agents, and spawned workers.
+`calculate(expression, angle_unit?)` evaluates one plain-text expression exactly, so agents don't do arithmetic in their heads. It handles `+ - * / ^ **` (and the Unicode ×, ÷, − signs), implicit multiplication, postfix `%`, `!`, and degrees, phrases like `15% of 80` and `200 + 15%`, thousands separators, hex/binary/octal literals, `;`- or newline-separated statements with variables, and an equation with one unknown (solved for all real roots). Integer arithmetic stays exact in 64 bits; roots show 12 significant digits. Errors come back as `invalid_args` on `expression` with a corrective message. Enable **Calculator** on a custom agent to give it the tool. The Orchestrator doesn't call `calculate` or `get_current_time` directly.
 
 The former Apple app plugins (`osaurus.calendar`, `osaurus.reminders`, `osaurus.contacts`, `osaurus.notes`, `osaurus.mail`, `osaurus.messages`, `osaurus.maps`, `osaurus.music`) are superseded: their cards show a **Built into Osaurus** banner and installed copies are never loaded. Agents whose tool lists named the old plugin tools were migrated once to the built-in names with the matching app enabled.
 
@@ -200,6 +202,14 @@ Each tool can specify a permission policy:
 - **`deny`** — Blocks execution entirely
 
 Policies are set per tool under **Settings → Tools & MCP → All Tools**. A few built-in tools always ask regardless of policy — sending mail or messages and deleting calendar events or reminders show an approval card on every call.
+
+For a custom agent, open **Abilities → Tools → Tool Settings**:
+
+- **Use Global Setting** (default) follows **Auto-Allow All Tool Calls**. **Ask** keeps standard cards even if that global switch is on. **Never Ask** skips standard cards in the agent's own chats, scheduled runs, and watcher runs.
+- An enabled tool's **Default** policy follows its global policy. **Auto**, **Ask**, and **Deny** override it for this agent; a global **Deny** still wins. **Reset All** clears the agent's per-tool overrides.
+- **Never Ask** doesn't bypass protected sends or deletes, destructive MCP tools unless explicitly allowed, configuration review, delegation permissions, media costs, AppleScript, Computer or Browser Use, or approval requirements for shared callers. Workflow steps keep their own approvals. Delegated workers use their own settings, not the launcher's.
+
+On eligible approval cards, **Don't ask again** can allow this tool for this agent, allow it globally, or set this agent to **Never Ask**. The **Approvals Off** chip in chat shows what is skipping cards and lets you turn them back on. Calls that skip a card are marked **Ran without asking** in chat and in Insights.
 
 Some tools require macOS system permissions:
 
@@ -389,7 +399,7 @@ osaurus-tools/
 
 ### Tool execution fails
 
-1. Check the tool call in **Settings → Developer Tools → Insights**
+1. Open **Insights** from the navigation rail and check the tool call.
 2. Verify the tool's requirements are met
 3. Try reinstalling: `osaurus tools uninstall <id> && osaurus tools install <id>`
 

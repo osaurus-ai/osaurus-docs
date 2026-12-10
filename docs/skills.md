@@ -22,7 +22,7 @@ There's nothing to switch on. Osaurus comes with nine skills, and any skill you 
 |---|---|
 | **Web Researcher** | Researches the web, checks facts across sources, and writes reports with citations |
 | **Content Summarizer** | Reads web pages or files and turns them into clear summaries |
-| **Mac Automator** | Controls and checks Mac apps using AppleScript (Apple's way of automating apps) |
+| **Mac Automator** | Uses built-in Apple app tools when available and [Computer Use](/computer-use) for other on-screen Mac app tasks |
 | **Personal Organizer** | Manages calendar events, reminders, email, and messages |
 | **Document Builder** | Creates spreadsheets and presentations you can download |
 | **Workspace Assistant** | Reads, edits, searches, and saves changes to files in your [Working Folder](/glossary#working-folder) |
@@ -39,6 +39,7 @@ A few things to know:
 - **New skills show up in your next chat.** The list is set when a chat starts. A skill you add mid-chat can still be found by searching or with `/skill-name`, but it's only listed in new chats.
 - **Typing `/skill-name` always works.** It gives the agent the skill's full instructions for that one message, no searching needed.
 - **Good keywords help.** The agent finds skills by their name, description, and keywords (see [Creating your own](#creating-your-own)).
+- **A skill doesn't grant access.** It can guide an agent to use an app or tool, but that tool must already be available to the agent. macOS permissions and your Osaurus tool approval settings still apply.
 
 ## Adding your own skills
 

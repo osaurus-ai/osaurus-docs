@@ -51,15 +51,23 @@ Pick the folder, and turn on **Include subfolders** if you want those watched to
 
 If the automation itself moves or renames files, Osaurus notices and checks again, so it never keeps setting itself off.
 
+### When a Mac app opens or changes focus
+
+Pick **Mac App**, choose the app, and select which events should count: it opens, quits, comes to the front, or leaves the front. For example, run Meeting Prep when Calendar opens. If you select both opening and coming to the front, opening the app only fires once.
+
+This trigger watches the app's lifecycle, not its windows, notifications, or data. It doesn't need Accessibility access just to watch. The workflow it starts may still need permissions for what its steps do.
+
 ### For more advanced setups
 
 - **Webhook**: runs when another app or service calls a web address that Osaurus gives you. **App Webhooks** has ready-made setups for GitHub, Stripe, Slack, Shopify, Twilio, Microsoft Graph, Meta and Amazon SNS.
 - **RSS Feed**: runs when a news feed or blog publishes something new.
 - **Event Stream**: runs when a live data feed sends a message.
 - **Run Failed**: runs when a workflow fails, so you can be told about it or try something else.
-- **App Event**: runs when Osaurus starts, or when this automation is turned on or changed.
+- **App Event**: runs when Osaurus starts, or when this automation is turned on or changed. Use **Mac App** for opens, quits and focus changes in other apps.
 
 To answer messages people send your agents, like Slack messages or email, use [Agent Channels](/agent-channels) instead.
+
+To start a workflow from a trigger you already configured in Apple's Shortcuts app, add [Run Osaurus Workflow](/app-intents) to the shortcut. That trigger stays in Shortcuts and isn't listed in Osaurus Automations.
 
 ### Only when
 
@@ -67,7 +75,9 @@ To answer messages people send your agents, like Slack messages or email, use [A
 
 ## Managing your automations
 
-The Automations list groups them into **Schedules**, **Folder watchers**, **Webhooks**, **Feeds**, **Event streams**, **Failure handlers** and **App events**. Each row reads like a sentence: what starts it, what it runs, and where the result goes, with the next run time.
+The Automations list groups runs by trigger. Each row reads like a sentence: what starts it, what it runs, and where the result goes, with the next run time when there is one.
+
+For a workflow, you can also manage its automations under **When It Runs** on its own page. To start, choose **At a time I choose** or **When something happens**. Change a time or folder in place, turn an automation on or off, remove it, or add another trigger. A new automation made here stays off if a required workflow input isn't bound. Finish those bindings before turning it on. The sidebar lightning bolt and **Ways to Automate** on Workflows Home are shortcuts for starting setup.
 
 - **Turn one off** with its switch. It keeps its settings and stops running until you turn it back on.
 - **Change one** by clicking it, then **Edit**.
@@ -106,7 +116,7 @@ By default an automation runs one at a time. If it's set off again while it's st
 
 ### The result isn't what I expected
 
-Open the run from **Runs** or **History** to see exactly what happened. If it's a workflow, open the run to see each step, and use **Fix with the Architect** if a step went wrong. See [Run a Workflow](/workflows-run#when-something-goes-wrong).
+Open the run from **Runs** or **History** to see exactly what happened. If it's a workflow, open the run to see each step and use **Ask Osaurus to Fix It** if offered. See [Run a Workflow](/workflows-run#when-something-goes-wrong).
 
 ### I can't find my old Schedules or Watchers
 
@@ -119,6 +129,7 @@ They're here. Schedules and Watchers from earlier versions became automations wi
 - **Shape:** every automation is **When → Only When → Do → Queue**, stored in the `automations:` section of the [configuration](/configuration). **Export Automations…** and **Import Automations…** in the **⋯** menu next to **Add Automation** read and write it; webhook secrets and tokens are never exported.
 - **Storage:** automations live in `~/.osaurus/events/<id>.json`. On first launch after upgrading, `~/.osaurus/schedules/*.json` and `~/.osaurus/watchers/*.json` were converted to automations with the same id and renamed `*.json.migrated`. The older `schedules:`, `watchers:` and `events:` config sections are still accepted and translated.
 - **Trigger values:** instructions and workflow inputs can use values such as `{{text}}`, `{{fired_at}}`, `{{schedule.scheduled_for}}`, `{{folder.path}}`, `{{folder.changed_paths}}`, `{{webhook.body.<field>}}`, `{{feed.item.title}}`, `{{sse.data}}` and `{{failure.error}}`. Required workflow inputs must be bound; a mismatch with the workflow's input schema is recorded as `invalid_input`.
+- **Mac App values:** bind inputs to `{{mac_app.event}}` and `{{mac_app.bundle_id}}` to use the event and the app's bundle ID in a run.
 - **The Orchestrator never runs an automation.** **Run Agent** takes a custom agent or a shared workspace agent. When the Orchestrator creates an automation in chat, it binds an installed workflow first, asks the Architect to build one when none fits, and uses **Ask a Model** for a tool-less answer.
 - **Folder detection:** macOS FSEvents reports changes; rapid changes are debounced per the Responsiveness tier (Fast ~200 ms, Balanced ~1 s, Patient ~3 s, Relaxed ~1 min, Deferred ~5 min, Extended ~10 min). Change detection uses a Merkle hash of file metadata only (path, size, modification time), never file contents. A nested folder watched by another automation is excluded from its parent's watch.
 - **Convergence:** after the agent finishes, the folder is fingerprinted again; if the agent changed files, a follow-up pass runs, at most 5 times. The trigger prompt lists up to 20 changed paths plus an overflow count. Folder state is remembered across quits.

@@ -16,7 +16,7 @@ Osaurus offers three ways to use your voice:
 | **Wake Word** | Say an agent's name to open a chat hands-free | Anywhere, in the background |
 | **Transcription Mode** | Press a shortcut key and speak into any text box | Any app on your Mac |
 
-Osaurus can talk back too. See [Text-to-Speech](/text-to-speech) to have replies read aloud.
+Osaurus can talk back too. For spoken replies, choose the on-device PocketTTS or multilingual Kokoro engine, or connect a speech server. See [Text-to-Speech](/text-to-speech). These downloads are separate from the speech-to-text models on this page.
 
 ## Get started
 
@@ -34,7 +34,7 @@ The **Voice** page has the **Voice Input in Chat** switch at the top, then these
 | **Text to Speech** | Having replies read aloud. See [Text-to-Speech](/text-to-speech). |
 | **Wake Word** | Hands-free activation |
 | **Speech Models** | Downloading and managing speech models. Opens **Settings → Local Models → Speech**. |
-| **Default Speech Model** | Which speech model Osaurus uses. Opens **Settings → Models → Model Defaults**, where it's the **Speech-to-Text Model**. |
+| **Default Speech Model** | Which speech model Osaurus uses. Opens **Settings → Model Defaults**, where it's the **Speech-to-Text Model**. |
 
 ## Picking a model
 
@@ -43,7 +43,7 @@ Osaurus uses Parakeet speech models, which run on your Mac. There are two:
 - **Parakeet TDT v3** is the default. It understands 25 European languages, including English, German, Spanish, and French. Pick this one unless you have a reason not to.
 - **Parakeet TDT v2** understands English only, and is slightly more accurate for English. Pick it if you only ever speak English.
 
-Each is about 600 MB and downloads once. To switch, download the other one in **Settings → Local Models → Speech**, then choose it as the **Speech-to-Text Model** in **Settings → Models → Model Defaults**.
+Each is about 600 MB and downloads once. To switch, download the other one in **Settings → Local Models → Speech**, then choose it as the **Speech-to-Text Model** in **Settings → Model Defaults**.
 
 ## Voice input in chat
 
@@ -143,10 +143,10 @@ Transcription Mode lets you dictate into any text box on your Mac: an email, a d
 
 1. Click into any text box, in any app.
 2. Press your shortcut key.
-3. Speak. Your words are typed into the box as you talk.
-4. Press `Esc` or click **Done** to stop.
+3. Speak. Osaurus transcribes what you say and inserts it into the focused text box.
+4. Click **Stop and insert** to finish early, or press `Esc` to cancel.
 
-While you dictate, a small bar floats at the top of the screen. It shows a "Listening" light, a moving waveform, a **Done** button, and a close button that cancels and throws away what you said. It stays on top of other windows, follows your [Appearance](/appearance) setting (System, Light, or Dark), and respects the macOS reduce-motion setting.
+While you dictate, a small bar floats at the top of the screen. It shows **Listening** or **Processing**, a waveform, **Stop and insert**, and a close button that cancels. It stays on top of other windows, follows your [Appearance](/appearance) setting (System, Light, or Dark), and respects the macOS reduce-motion setting.
 
 ### Tips for best results
 
@@ -159,12 +159,14 @@ You can use it for emails, documents, comments in code, chat apps like Slack or 
 
 ## Privacy
 
-Everything happens on your Mac:
+Speech recognition happens on your Mac:
 
 - **No cloud.** Speech is turned into text on your Mac.
 - **No recordings.** Audio is processed in memory and never saved.
 - **Works offline.** Models download once, then run without the internet.
 - **Wake Word is local too.** Listening for your wake phrase happens on your Mac.
+
+Transcribed text is separate from the audio. If **Clean Up Transcription** uses a cloud Core Model, the text can be sent there for cleanup. Choose an on-device Core Model or turn off cleanup to keep that step local. A transcript you send in chat follows the selected chat model's route.
 
 Each dictation is still listed in [Insights](/glossary#insights) as a **Transcription** entry (under **Audio & Media**) marked **Local**, so you can check what was transcribed. See [Developer Tools](/developer-tools#insights).
 

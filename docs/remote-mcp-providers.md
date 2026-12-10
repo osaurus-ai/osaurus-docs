@@ -80,8 +80,8 @@ Use **Tools & MCP**, not **Providers**. Providers manages *inference* endpoints 
 
 | Setting | Description | Default |
 |---|---|---|
-| **Auto-connect** | Connect on Osaurus launch | true |
-| **Streaming enabled** | SSE streaming for tool discovery | false |
+| **Auto-connect on Launch** | Connect on Osaurus launch | true |
+| **Enable Streaming** | Use streaming HTTP when supported | false |
 | **Discovery timeout** | Tool discovery timeout (seconds) | 20 |
 | **Tool call timeout** | How long a tool call may go without any sign of progress (seconds) | 45; 120 for Legal, Investing, and Healthcare services |
 | **Max Duration with Progress** | Longest a tool call may run while the server keeps sending progress updates (minutes, up to 4 hours) | 10 |
@@ -97,13 +97,13 @@ These cards only appear while you're chatting. Background runs, automations, and
 
 ## Approvals
 
-Services can label their tools as read-only or as able to change or delete data. Osaurus uses those labels to pick each tool's starting approval policy:
+Services can label their tools as read-only or destructive. Osaurus uses those hints to pick a starting approval policy:
 
 - **Read-only tools** run without asking, unless they can also reach the open web (like web search or page fetch).
-- **Tools that may change or delete data**, including tools with no labels at all, ask on **every** call. Task-wide approval and **Always Allow** never cover them.
-- Everything else asks the first time.
+- **Unlabeled tools and other tools** ask by default. Where offered, choose **For the Rest of This Reply** or **Always Allow…** for that specific tool.
+- **Tools explicitly marked destructive** still ask if you only turn on a blanket auto-approval switch or set the agent to **Never Ask**. You can still approve the tool for the reply, choose **Always Allow…**, or explicitly set that tool's policy. A teammate using a shared agent is approved one call at a time.
 
-The tool list on a service's row shows an eye for read-only tools and a warning triangle for tools that can change data. A policy you set yourself replaces the default, except that a tool that asks on every call only offers **Ask** and **Deny**.
+The tool list on a service's row shows an eye for read-only tools and a warning triangle for explicitly destructive tools. Hints come from the server and aren't proof of what its tools do. Your per-tool policy replaces the starting policy; global denies still apply. See [Tool Permissions](/tools#tool-permissions).
 
 ## Long-running tools
 

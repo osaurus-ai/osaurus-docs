@@ -119,7 +119,7 @@ Once you've published a template, chips above the grid (**All**, **Published**, 
 ```
 
 - `agent` is exactly one entry of the [declarative configuration](/configuration)'s `agents` section and runs through the same strict validator, planner, and applier. Unknown keys are rejected with a did-you-mean hint.
-- `requirements` records what the author's Mac had (models, MCP servers, plugins, permissions, knowledge collections, working folder, secrets, network hosts). Model `strictness` is `always` (setup blocks until the model is available) or `preferred` (fall back to the user's default with a notice).
+- `requirements` records what the author's Mac had (models, MCP servers, plugins, permissions, knowledge collections, working folder, secrets, network hosts). A main model with `strictness: always` blocks setup until that model is available and enables **Lock Model** on the installed agent. `preferred` can fall back to the user's default with a notice. Saving a locked agent as a template writes `strictness: always`.
 - `id` + `version` + content hash identify a template. A new `id` imports, a higher version is an update, an older one joins the history, and the same version with different content asks Keep both or Replace.
 - `kind` must be `agent`.
 - Optional `mcp_server_hints` describe how to connect each named MCP server (`directory_id`, `transport`, `url`, `auth`, `command`, `args`, `env_keys`, `header_keys`, `working_directory`). Only header and variable names travel, never values.
@@ -127,6 +127,8 @@ Once you've published a template, chips above the grid (**All**, **Published**, 
 ### Portability
 
 References are names or stable string IDs, never UUIDs: MCP servers by name, plugins by registry ID, knowledge collections by name, subagents by agent name. `working_folder` is a path hint; the security-scoped bookmark never leaves the Mac. Relay exposure and knowledge collection IDs are stripped when a template is made from a live agent.
+
+Templates don't carry the author's **Tool Approvals**, per-tool approval overrides, or shared-caller approval policy. The person who installs the agent sets those locally.
 
 ### Accepted import shapes
 
@@ -150,7 +152,7 @@ Every version is kept in `~/.osaurus/template-library/<template-id>/v<N>.json`, 
 
 ### Setup checks
 
-Every agent creation path (create, duplicate, config apply, template, [bundle import](/bundles)) marks the agent for a setup check. The check looks for gaps the author couldn't grant on someone else's Mac: a working folder with no usable bookmark, a pinned model that doesn't resolve, missing system permissions, Knowledge on with no collection, and manual tools nothing here provides. `spawn_agent` refuses a flagged agent with blocking items. The marker clears once the check passes.
+Every agent creation path (create, duplicate, config apply, template, [bundle import](/bundles)) marks the agent for a setup check. The check looks for gaps the author couldn't grant on someone else's Mac: a working folder with no usable bookmark, a pinned model that doesn't resolve, missing system permissions, Knowledge on with no collection, and manual tools nothing here provides. A `run_workflow` hand-off refuses a flagged agent with blocking items. The marker clears once the check passes.
 
 ### Installing from the command line
 

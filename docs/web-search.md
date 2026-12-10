@@ -39,6 +39,8 @@ Osaurus tries the best option you have first, and falls back automatically if it
 
 Each set of results notes which option provided it.
 
+Web search is separate from the model answering in chat. The search service receives your query even if your chat uses a local model. Premium Search and hosted page extraction are not covered by [Cloud Encryption](/cloud-encryption), which applies to eligible chat turns, not search traffic.
+
 ## Adding a search service
 
 1. Open **Settings → Web Search**.
@@ -63,7 +65,7 @@ To have an agent click around and use a website, rather than just read it, see [
 
 **Nothing was found.** Osaurus tells you which services it tried, with a tip. Try a broader question, remove limits like a specific site or date range, or add a search service in **Settings → Web Search**.
 
-**Premium search stopped working.** Your search credits have run out, and Osaurus is using the free sources instead. Add credits in **Settings → Osaurus ID → Wallet & Credits**, or turn on **Use Osaurus Balance When Search Credits Run Out** there.
+**Premium search stopped working.** Check **Settings → Web Search → Premium Search** and your **Search Credits**. If the hosted route is unavailable or you're out of credits, Osaurus falls back to your configured services and then built-in sources. You can turn on **Use Osaurus Balance When Search Credits Run Out** in **Settings → Osaurus ID → Wallet & Credits**.
 
 :::info[Replaces the osaurus.search plugin]
 Web search replaces the old `osaurus.search` [plugin](/glossary#plugin). If you had it installed, its card stays in **Settings → Tools & MCP → Plugins** with a "Built into Osaurus" banner, but it no longer does anything. Manage search services and keys in **Settings → Web Search**.

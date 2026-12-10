@@ -8,7 +8,7 @@ description: Point your agents at folders of your own documents — guides, note
 
 [Memory](/glossary#memory) is what your AI learns from talking to you. **Knowledge** is what you hand it: folders of your own documents — team guides, recipes, product specs, price lists — that your [agents](/glossary#agent) can search and read when a question calls for it, instead of guessing.
 
-You pick a folder, Osaurus makes it searchable, and you choose which agents can use it. Everything is searched on your Mac. Your documents only leave it if you're using a [cloud model](/glossary#cloud-model) and the agent reads them during a chat.
+You pick a folder, Osaurus makes it searchable, and you choose which agents can use it. Indexing and search run on your Mac. If an agent includes an excerpt in a request to a [cloud model](/glossary#cloud-model), that excerpt goes to the model for processing. [Encrypted Osaurus Cloud turns](/cloud-encryption) protect the model request in transit; they don't change which excerpts the model receives.
 
 ## Get started
 
@@ -49,7 +49,7 @@ A collection can hold up to **5,000 files**. Past that, the extra files aren't s
 
 ### Organizing with subfolders
 
-If you've already sorted your documents into subfolders — like "Medical Records" and "Recipes" — Osaurus uses those folder names as categories. Your files are never changed. Documents that end up without a category get a gentle hint on the collection card (not a warning).
+If you've already sorted your documents into subfolders — like "Medical Records" and "Recipes" — Osaurus uses those folder names as categories. Indexing doesn't change your files. Documents that end up without a category get a gentle hint on the collection card (not a warning).
 
 ## Choosing which agents can see a collection
 

@@ -1,26 +1,26 @@
 ---
 title: Developer Tools
 sidebar_label: Developer Tools
-description: A tamper-evident activity log of every local and cloud interaction, including workflow runs (Insights), and an interactive endpoint catalog (Server → API Reference) — built into the Osaurus app.
+description: Use the Mac app's tamper-evident Insights log to review local and cloud activity, or test endpoints in Server → API Reference.
 ---
 
 # Developer Tools
 
 This page is for developers debugging an integration, and for anyone auditing what Osaurus did and what left the Mac.
 
-Osaurus includes built-in developer tools for debugging, monitoring, auditing, and testing your integration. Open **Settings** (`⌘,`) and look under **Developer Tools**: **Server**, [Sandbox](/sandbox), **Insights**, and [Tasks](/tasks) (the background task queue and its history).
+For this Mac's activity log, open **Insights** in the main window rail. **Settings** (`⌘,`) has a separate **Developer Tools** group with **Server**, [Sandbox](/sandbox), and [Tasks](/tasks) (the background task queue and its history).
 
 ## Insights
 
-**Insights** is the activity log: one row for every interaction Osaurus performs — local model requests, cloud provider calls, web searches, URL fetches, MCP tool calls, workflow runs and steps, channel deliveries, Osaurus Router calls, inbound API requests, plugin host calls, embeddings, transcriptions, speech synthesis, media generation — plus chain-of-custody events about the log itself.
+**Insights** is the activity log written by the Mac app. It records activities such as local inference, cloud provider calls, tools, workflow runs, channel deliveries, and inbound API requests. This is not a view of [Osaurus Router](/osaurus-router)'s server-side logs. A **Router** row records a control-plane call this app made; a cloud model request is an **Inference** row.
 
 Each row is marked **Local** (data stayed on this Mac) or **Cloud** (data left this Mac), persisted to `~/.osaurus/activity/activity.sqlite`, and chained with SHA-256 so edits and deletions are detectable.
 
 You can open Insights three ways:
 
-- **Settings → Developer Tools → Insights**
+- **Insights** (the chart icon just above **Settings** in the main window rail)
 - **Settings → Privacy & Security → Activity Log → Review Activity in Insights**
-- The **Inspect response** action on any assistant message in chat, which focuses that turn's row
+- **Inspect response → Open request and response log** from a chat reply's **⋯** menu, which focuses that turn's row
 
 Or deep-link: `open "osaurus://settings?tab=insights"`.
 
@@ -34,12 +34,14 @@ Or deep-link: `open "osaurus://settings?tab=insights"`.
 | **URL fetch** | Pages fetched directly from this Mac or through the Osaurus Router |
 | **MCP tool** | Tool calls forwarded to an MCP server. Local stdio servers are **Local**; HTTP servers are **Cloud**. |
 | **Workflow run / Workflow step** | Each [workflow](/workflows) run and every step in it, with secret values replaced by `[REDACTED:KEY]` |
-| **Channel** | Messages delivered to Slack, Discord, Telegram, WhatsApp, iMessage, n8n or a custom webhook. Metadata only — message text isn't copied into the log. |
+| **Channel** | Outbound messages to connected channels. Metadata only — message text isn't copied into the log. |
 | **Router** | Osaurus Router control-plane calls (workspaces, credits, media, pairing, account) |
 | **API** | Inbound requests to the local HTTP server from API clients and paired peers |
-| **Plugin call / Plugin log** | Host API calls and log lines from installed plugins (log lines hidden by default) |
+| **Plugin call / Plugin log** | Host API calls and log lines from installed plugins |
 | **Embedding** | Local embedding batches and `/v1/embeddings` calls. Counts and sizes only. |
 | **Transcription / Speech / Media** | Dictation and file transcription, spoken replies, and image/video jobs |
+| **Automation / Task** | Automation events and finished tasks, including trigger or queue, outcome, and related activity |
+| **Interaction** | Approvals, questions, forms, and other requests that needed a person. Shows who asked, how and when it was answered, or whether it expired. |
 | **System** | Chain-of-custody events: cleared, pruned, verified, exported, settings changed, recovered |
 
 Delegated subagents and Computer Use / AppleScript helper steps show source **Agent** and share the parent turn's id, so you can follow a delegated task from the parent turn to every helper step.
@@ -74,14 +76,14 @@ Beneath it, a local/cloud bar and a **destinations** disclosure list every host 
 |---|---|---|
 | **Search** | Search field | Path, model, title, destination, agent |
 | **Time range** | Toolbar | Today, 7 days, 30 days, All time |
-| **Scope** | Scope tabs | **All**, **Models** (inference, compaction, embedding), **Web** (search, URL fetch), **Tools** (MCP, plugin calls and logs), **Workflows** (workflow runs and steps), **Channels**, **API** (inbound API, Router), **Audio & Media** (transcription, speech, media), **System** |
+| **Scope** | Scope tabs | **All**, **Models**, **Web**, **Tools**, **Workflows**, **Automations**, **Tasks**, **Interactions**, **Channels**, **API**, **Audio & Media**, **System** |
 | **One workflow run** | **All Events for This Run** on a workflow run row | Every row from that run, shown as a "One workflow run" token |
 | **Local / Cloud** | **Filter** popover or **Left this Mac** tile | |
 | **Status** | **Filter** popover or **Failed** tile | Any, Succeeded, Failed |
 | **Source** | **Filter** popover | Multi-select |
 | **Destination, Model** | **Filter** popover | Hosts / models present in the log |
 | **Privacy Filter** | **Filter** popover or **Privacy-filtered** tile | Any, only filtered, only unfiltered |
-| **Plugin console logs** | **Filter** popover | Hidden by default |
+| **Plugin console logs** | **Filter** popover | Shown by default; turn off **Show plugin console logs** to hide them |
 
 Every active criterion appears as a removable token under the toolbar; **Clear all** resets them. Filters apply to the list, the glance strip and **Export**.
 
@@ -91,9 +93,15 @@ Click a row. In a wide window the detail opens as an inspector beside the list (
 
 - **Overview** — a facts grid (model, tokens, tok/s, finish, bytes sent / received, destination, whether content was stored), a one-sentence summary, the category-specific section, then collapsible groups: **Where it went** (destination, host, endpoint, transport, data classes, privacy-filter result), **Who drove this** (source, agent, session, turn, request id, access key), **Generation settings** (temperature, max tokens, finish reason, tool calls) and **Integrity** (`seq`, hash, previous hash). Errors are shown first.
 - **Prompt** — the parsed chat messages and tool definitions (chat-shaped rows only).
-- **Raw** — request and response bodies behind a Request / Response toggle. For remote inference, a **Server / Local** sub-toggle shows the exact bytes sent on the wire (after the Privacy Filter) next to what the local caller sent. **Copy** in the header copies any captured body.
+- **Raw** — request and response bodies behind a **Request / Response** toggle. When the transport captured a body, the **Server / Local** toggle compares the transport capture with the app's local copy. **Copy** in the header copies the displayed body. This view is not a packet capture: bodies can be formatted, redacted, truncated, or decoded locally.
 
 Rows written while **Store Prompts and Responses** was off show `[content withheld — metadata only]` instead of bodies; metadata is always present.
+
+#### Encrypted cloud requests in Insights
+
+A successful [encrypted Osaurus Cloud turn](/cloud-encryption) still shows **Cloud** because data left this Mac. In **Raw → Request → Server**, the captured request accepted by the encrypted endpoint is the envelope with ciphertext and routing metadata, not the readable prompt. **Raw → Response → Server** can show readable chunks because the app records those chunks after decrypting the stream on your Mac. This does not mean the Router could read them.
+
+The **Prompt** and **Local** views can still show readable local content when **Store Prompts and Responses** is on. Turning it off keeps new rows metadata-only and doesn't rewrite past rows. An unencrypted fallback uses the standard cloud route. If a request never reached an accepted endpoint, the capture may show the request the app built before sending; that alone does not establish what crossed the network.
 
 ### Verify, Export, and Clear
 
@@ -135,7 +143,7 @@ Per-response metrics (total time, time to first token, tokens/sec, token count, 
 
 ### Use cases
 
-- **"Did this leave my Mac?"** — Click the **Left this Mac** tile; the destinations disclosure lists every host and the bytes sent
+- **"Did this leave my Mac?"** — Click **Left this Mac** to see recorded cloud activity and destinations. Check the row and its route before inferring what the service could read.
 - **Debugging API integration** — Filter by source **HTTP API** (or the **API** scope), open the row, and compare Request / Response under **Raw**
 - **Verifying the Privacy Filter** — Open a Cloud inference row → **Raw** → Request → **Server**; placeholders should appear where PII was
 - **Tracing a delegated run** — The parent turn and every subagent / helper step share one turn id; search by agent name
@@ -334,6 +342,7 @@ A passing run produces ~1–2k log lines instead of the historical ~30k. Individ
 
 - [Inference Runtime](/inference-runtime) — what the inference metrics in Insights actually measure
 - [Privacy Filter](/privacy-filter) — the redaction Insights lets you verify
+- [Cloud Encryption](/cloud-encryption) — what encrypted inference protects and when a turn can fall back
 - [HTTP API](/api) — endpoint reference, mirrored in **Server → API Reference**
 - [Tool Contract](/tool-contract) — envelope shape that Insights renders for tool calls
 - [Building from Source](/developer) — to contribute and extend Osaurus

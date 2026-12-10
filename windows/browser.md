@@ -64,6 +64,8 @@ A page left idle closes after 15 minutes and reopens at the same place next time
 
 Every agent browser blocks ads, trackers, and most cookie banners on its own, with nothing to set up: Microsoft Edge's strict tracking prevention, plus the uBlock Origin Lite extension, downloaded the first time it's needed.
 
+The browser helper treats instructions it reads on a page as page content, not directions from you. The 1.0.5 source makes this explicit for requests on a page to click buttons or links.
+
 ## Different from the Mac
 
 - Turn it on with the **Web browser** ability, not under Subagents.

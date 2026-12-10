@@ -121,7 +121,7 @@ At the bottom of **Settings → Tools → Sandbox**, under **Maintenance**:
 | "The sandbox needs WSL containers" | Run `wsl --update` (WSL 3.0.1 or newer), then restart Osaurus |
 | "The sandbox needs the Virtual Machine Platform Windows feature" | Turn it on in **Turn Windows features on or off**, then restart the PC |
 | "Your organization has turned off WSL containers on this PC" | Ask your IT administrator, or use the **Windows (no setup)** engine |
-| "The installed WSL is newer than this Osaurus build's container SDK supports" | Update Osaurus from the Microsoft Store |
+| "The installed WSL is newer than this Osaurus build's container SDK supports" | Use **Windows (no setup)** if your PC supports it, or report the Osaurus and WSL versions you have. The [Store beta](/windows/installation#updates) may not contain the fix you need |
 | "This version of Windows can't contain commands" | Install Windows updates (24H2 with the August 2026 update) |
 | "Windows would have to change the permissions on your folders to contain commands here, so Osaurus doesn't" | This PC can't contain commands without changing your folders' permissions, which Osaurus won't do. Commands in an attached folder run uncontained, and the **Windows (no setup)** engine isn't available; the **Linux (WSL)** engine still is |
 | An agent says a site isn't one of its allowed domains | Add it to the agent's **Sites it may reach** |

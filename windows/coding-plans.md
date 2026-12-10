@@ -1,14 +1,15 @@
 ---
 title: Coding plans and your own runtime on Windows
 sidebar_label: Coding plans
-description: Use GitHub Copilot or Antigravity in Osaurus for Windows on the subscription you already pay for, with every action going through Osaurus's approvals, or run an agent's chats on a Pi program installed on your PC.
+description: Use GitHub Copilot or Antigravity through Osaurus's tools and approvals, or connect a separate Pi-compatible runtime on your PC.
 ---
 
 # Coding plans and your own runtime on Windows
 
-If you already pay for GitHub Copilot or use Antigravity, Osaurus can run it in your chats, signed in with your own plan. Osaurus switches its own tools off: it works only through Osaurus's tools, so every file edit, command, or web visit goes through the same approvals, file history, and [Privacy Filter](/windows/privacy-filter) as any other model. Once it's signed in, it's a model in the picker like any other.
+Osaurus can run GitHub Copilot or Antigravity in your chats. The vendor program's own tools are turned off: it works through Osaurus's tools, with the same approvals, file history, and [Privacy Filter](/windows/privacy-filter) as other cloud providers. Once connected, its models appear in the model picker.
 
-What you need: a GitHub account with a Copilot plan that allows Copilot CLI, or a Google account (or a Gemini API key) for Antigravity. GitHub Copilot also needs Node.js 20 or later on your PC.
+- **GitHub Copilot** needs a GitHub account with a plan that allows Copilot CLI, and Node.js 20 or later.
+- **Antigravity** can connect with a Gemini API key. The 1.0.4 UI also offered Google sign-in. In the **1.0.5 source**, Google sign-in is no longer offered, and any previous Google sign-in does not count as a credential. Choose **Use a Gemini API key**.
 
 [Claude Code](/windows/claude-code) works the same way on your Claude Pro or Max subscription. It has its own page because you install and sign in to it yourself.
 
@@ -17,20 +18,20 @@ Separately, if you have an agent program that speaks Pi's RPC protocol, you can 
 ## Get started
 
 1. Open **Settings → Models → Providers** and click **Add provider**.
-2. Under **Sign in — no key to paste**, pick **GitHub Copilot** or **Antigravity** ("Runs … on your subscription, using only Osaurus's tools").
+2. Pick **GitHub Copilot** or **Antigravity** in the provider list.
 3. On its page, click **Install**. Osaurus downloads the version it tested and checks that it starts. The status line shows progress, then **Installed · Not signed in**.
 4. Click **Sign in**:
    - **GitHub Copilot**: **Sign in with GitHub in the browser**, or **Sign in with GitHub using a code** (open the page shown in any browser, sign in, and enter the code; **Copy code** helps).
-   - **Antigravity**: **Sign in with Google** (Osaurus opens Google's sign-in in your browser once Antigravity has started, which takes a few seconds), or **Use a Gemini API key**.
+   - **Antigravity**: **Use a Gemini API key**.
 5. When the status says **Installed · Signed in**, pick it in the model picker for an agent or a chat. Until it's signed in, the picker shows **Sign in to** and its name instead of models.
 
-The page also says what leaves your PC: GitHub or Google receives your conversations and what Osaurus's tools return, on your own subscription.
+The provider page explains what leaves your PC: GitHub or Google processes the conversation and the tool results sent to its models. The Privacy Filter can redact detected details first.
 
 ## Using it
 
 - **It needs tools.** It works only through Osaurus's tools, so it runs in an agent's chat whose agent has tools switched on. With none, the chat says so.
 - **Approvals.** Every action it takes is an Osaurus tool call, with the same approval cards and file history as any other model. If its model asks for a tool of its own, Osaurus refuses and nothing runs.
-- **What it costs.** Your plan pays. When the vendor reports a list price for a chat, Osaurus shows it but doesn't count it as your spend.
+- **What it costs.** GitHub Copilot uses your plan; Antigravity with a Gemini API key uses the Google project tied to that key. When a subscription provider reports a list price for a chat, Osaurus shows it without counting it as your spend.
 - **Contained.** Where your PC can, it runs in a container that limits what it can reach. The page says **Runs contained on this PC**, or why not. **Containment settings** opens **Settings → Tools → Sandbox**, where **Run other vendors' agents contained** turns this on or off for all of them. See [Sandbox](/windows/sandbox).
 
 ## Which version runs

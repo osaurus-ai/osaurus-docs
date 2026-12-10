@@ -10,7 +10,7 @@ The **Vault** keeps every key, token and password your agents and [workflows](/g
 
 Here's a typical moment. You install a "Daily standup" workflow a friend shared. It needs a key for their task tracker. Shared workflows never include keys, so the Vault lists it under **Missing Keys**. You click **Set**, paste your own key, and the workflow is ready to run.
 
-The values are kept in your Mac's [Keychain](/glossary#keychain), macOS's secure password storage. They stay on this Mac and don't sync to your other devices.
+Hidden values are kept in your Mac's [Keychain](/glossary#keychain), macOS's secure password storage. Your saved Vault keys stay on this Mac and don't sync to your other devices. Non-secret values you explicitly leave visible are stored in the local Vault index.
 
 ## Get started: add a key
 
@@ -79,7 +79,7 @@ The **Connections** link on the Workflows page (the second icon on the left edge
 | Key records (name, scope, kind, description, exposure, origin, dates) and the values of visible keys | `~/.osaurus/credentials/index.json` |
 | Bindings (which key fills which slot) | `~/.osaurus/credentials/bindings.json` |
 
-Names match `[A-Za-z_][A-Za-z0-9_]*` and are at most 128 characters, so every name is a valid environment variable. Values are at most 64 KB. In a non-default [Space](/storage), keys live in that Space's own Keychain entries.
+Names match `[A-Za-z_][A-Za-z0-9_]*` and are at most 128 characters, so every name is a valid environment variable. Values are at most 64 KB. In a non-default [Instance](/storage#spaces), keys live in that Instance's own Keychain entries.
 
 ### Resolution
 

@@ -25,7 +25,7 @@ You don't need to set anything up. Every background job goes through Tasks on it
 These are tasks:
 
 - An [Automation](/automations) run (on a schedule, when a file lands in a folder, and so on).
-- A workflow run.
+- A workflow run, including one started from a shortcut or by a channel.
 - An agent waking itself up (see [Agent DB & Self-Scheduling](/agent-db)).
 - A helper or another agent that a chat or agent started (see [Subagents](/subagents)).
 - Work sent by a plugin or another app through Osaurus.
@@ -64,7 +64,7 @@ The **History** tab lists every task, newest first, including ones that were ski
 - **Result**: **Ran**, **Skipped**, or **Failed**.
 - **Queue**, once you have more than one.
 
-Other places open History already narrowed for you: **History** on the [Automations](/automations) page, **See All** under an agent's **Recent Tasks**, **All Tasks** on a workflow's page, and **Tasks from This Chat** when you right-click a chat in the sidebar.
+Other places open History already narrowed for you: **History** on the [Automations](/automations) page, **See All** under an agent's **Recent Tasks**, and **Tasks from This Chat** when you right-click a chat in the sidebar. For workflow results and step-by-step run history, use **Recent Runs** on that workflow's page or **Activity** in [Workflows](/workflows-run#past-runs).
 
 ## A task's details
 
@@ -77,7 +77,7 @@ Click a task to open it:
 
 ## Tasks that need you
 
-Sometimes a task can't go on without you: a workflow needs its form filled in, a tool needs your [approval](/glossary#approval), or an agent has a question. These tasks also appear in **Settings → Inbox → Needs You**, where you can answer them. The task picks up again once you do.
+Sometimes a task can't go on without you: a workflow needs a form filled in, a tool needs your [approval](/glossary#approval), or an agent has a question. Open **Inbox → Needs You**, or open the run or chat that asked. If you ran an agent from an approved [CLI](/cli#osaurus-agent) in Terminal, you can also answer its tool approval there.
 
 Failed tasks are listed in **History** with the **Failed** filter. To try again, run it again from where it came from: the automation, the workflow, or the chat.
 

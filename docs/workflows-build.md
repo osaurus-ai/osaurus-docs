@@ -8,7 +8,7 @@ description: Make your own workflow by describing it in a chat. The Architect bu
 
 You can make your own workflow without writing any code. Describe the task in a chat, and the [Architect](/glossary#architect), a helper that builds the workflow for you while you chat, turns it into steps. You test it, and when you like the result, you save it.
 
-Nothing is saved until you've tested it and clicked **Save**.
+Osaurus keeps the draft as you work. It doesn't become a runnable workflow in your library until a test passes and you add it.
 
 ## Build one, start to finish
 
@@ -16,39 +16,33 @@ Let's build a workflow that writes a short update about your week's meetings eve
 
 1. Click **Workflows**, the second icon on the narrow strip along the left edge of the window.
 2. Click **New Workflow** (or press ⌘N).
-3. Where it asks **What should this workflow do?**, describe the task in your own words. For example:
+3. Describe the task in your own words, or start with one of the suggestion chips. For example:
 
    > Every Friday at 4 pm, look at this week's meetings in my calendar and write a short update I can send to my team.
 
-4. Press Return. The Architect may ask up to three short questions about anything you left open, such as what you want back or whether it must stay on your Mac. Answer them like you would in any chat.
-5. The Architect lists its plan and builds the steps. You'll see them appear on the **Design** tab beside the chat.
+4. Press Return. The Architect may ask questions about anything you left open, such as what you want back or whether it must stay on your Mac. Pick an option on the question card (number keys work for numbered choices), or answer in your own words.
+5. The Architect builds the steps. You'll see them take shape in the preview beside the chat.
 6. Look at the button at the bottom of the draft. It always shows the next thing to do:
    - **Set Up…** means the workflow needs something first, like a model or permission to read your calendar. Click it and follow the steps.
-   - **Test Run** runs it once so you can check the result.
-7. Click **Test Run**. The **Test** tab shows each step as it runs, then the result.
-8. Not quite right? Tell the Architect in the chat, for example "make it shorter" or "group the meetings by project". It changes the steps. Click **Test Again**.
-9. When you like the result, click **Save…**. The save card shows what you built and the test that passed.
-10. Because you asked for "every Friday at 4 pm", the card includes a box, already ticked, that reads **Then run it:** followed by the schedule. Leave it ticked and click **Save**.
-11. Click **Try It** to run your new workflow right away.
+   - **Try It** runs it once so you can check the result. If it has a form, fill it in or use **Fill with Example**.
+7. Click **Try It**. The same preview shows each step as it runs, then the result.
+8. Not quite right? Tell the Architect in chat, for example "make it shorter" or "group the meetings by project." Try the changed draft again.
+9. After a successful try, click **Add to My Workflows** and review the confirmation.
+10. If the confirmation offers **Then run it** with the Friday schedule, leave it checked to create the automation. Otherwise, add the schedule under **When It Runs** on the workflow's page.
 
-That's it. Your workflow is on the **All** tab of the Workflows page, and it will run by itself every Friday at 4 pm. To share it, click **Share…** on the save card, or see [Share a Workflow](/workflows-share).
+Your workflow is now in the Workflows sidebar. Use **Run…** from the preview or **Run Now** from the workflow's page to run the saved version. Use **Share…** when you're ready to send it to someone else.
 
 ## What you'll see while you build
 
-The Architect chat is on one side and the draft is on the other. Along the top of the draft, **Design → Test → Save → Publish** shows how far you've got.
+The Architect chat is on one side and a single, live draft is on the other. The card moves through **Build → Run → Share**, with its current status by the next action.
 
-The **Design** tab explains the workflow in plain words:
-
-- **Steps**: what it does, in order.
-- **You fill in**: the form you'll see each time you run it. Some workflows don't need one.
-- **You get**: what it gives back, like a summary or a reply.
-- **Your files**: any folders it reads from or saves to.
-- **It uses**: the accounts, keys, apps and services it needs.
-- **Changes**: what changed since you last saved.
-
-The **Test** tab is where you try it. **Fill with Example** fills in the form for you, so you can test with one click.
+- **How it works** lists the steps in order. Open a step in place to see its instructions, model and options.
+- **You give** and **You get** describe the inputs and result. **Try it with** lets you change the test inputs.
+- **Your files**, **It uses**, and **Changes** open in the card so you can check folders, dependencies and what changed.
 
 Click the name at the top to rename the workflow.
+
+**New Agent** uses the same split layout and question cards. Its draft shows the agent's instructions, model and tools as they're filled in. Use **Create Agent** when the draft is ready; the workflow's passing-test requirement doesn't apply to agent creation.
 
 ## Describe it well
 
@@ -64,20 +58,26 @@ You don't need to name tools, models or apps. The Architect picks them.
 ## Other ways to start
 
 - **Ask Osaurus.** In a normal chat, say "build me a workflow that…". Osaurus passes your request to the Architect.
-- **Start from a ready-made one.** Under **Or add a ready-made workflow** on the New Workflow page, pick one, preview it, and click **Add**. You can change it afterwards.
+- **Start from a ready-made one.** Pick a ready-made workflow on the New Workflow page and review its preview before adding it. You can change it afterwards.
 - **Let the Architect find one.** For a common job, the Architect first checks your own workflows and the shared ones on store.osaurus.ai, and adapts one that fits instead of starting from scratch.
 
 ## Change a saved workflow
 
-1. On the Workflows page, click the **…** next to the workflow and choose **Edit with the Architect**. (On a workflow's own page, click **Edit** at the bottom.)
+1. Select the workflow in the sidebar and choose **Edit…** from its **…** menu to open it with the Architect.
 2. Tell the Architect what to change. The header reads **Editing v2** (or the next version number).
-3. Test it, then click **Save…**. Saving makes a new version. Until then, the version you already have keeps running as before.
+3. Test it, then click **Update My Workflow**. Updating makes a new version. Until then, the version you already have keeps running as before.
 
 Want to keep the original and make something new from it? Choose **Save as New Workflow** from the draft's **…** menu.
 
 To go back to an earlier version, choose **Version History** from the **…** menu, then **Restore**.
 
-If you step away halfway, your draft waits on the **Drafts** tab. Click **Continue** to pick up where you left off.
+If you step away halfway, select the draft under **Drafts** in the Workflows sidebar to pick up where you left off.
+
+## Build from your iPhone
+
+With a compatible iPhone app paired through [Devices & Sync](/devices), choose the Mac you want to use. You can describe, open and edit a workflow draft, answer the Architect's questions, and try the draft from the phone. Follow its steps, answer test forms, and add or update the workflow after a passing test. You can also retry a failed run, ask Osaurus to fix it, or publish a saved workflow through the Mac.
+
+The Architect, the models, the test and the saved workflow all live on the selected Mac. Keep that Mac awake with Osaurus running. Setup can let you pick a model, enter a missing key, or select a folder on that Mac from the phone; install any required Mac apps on the Mac itself.
 
 ## Good to know
 

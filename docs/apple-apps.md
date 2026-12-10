@@ -1,12 +1,12 @@
 ---
 title: Apple Apps
 sidebar_label: Apple Apps
-description: Let your agents use Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps, Music, and Shortcuts — off until you turn them on, and Osaurus always asks before sending or deleting anything.
+description: Let your agents use Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps, Music, and Shortcuts with per-agent access and approvals for protected actions.
 ---
 
 # Apple Apps
 
-Your [agents](/glossary#agent) can work with the Apple apps you already use: **Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps & Location, Music, and Shortcuts**. For example, an agent can add a meeting to your calendar, find a contact, or draft an email. They're built in, so there's nothing extra to install. Each app is off until you turn it on for a specific agent, and Osaurus always asks before an agent sends a message or deletes something.
+Your [agents](/glossary#agent) can work with the Apple apps you already use: **Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps & Location, Music, and Shortcuts**. For example, an agent can add a meeting to your calendar, find a contact, or draft an email. They're built in, so there's nothing extra to install. Each agent needs the app enabled and the relevant macOS access.
 
 ## Already set up for you
 
@@ -39,7 +39,7 @@ The Orchestrator never uses Apple apps directly. It hands the work to a teammate
 
 ## macOS permissions
 
-Turning an app on asks macOS for the matching permission straight away:
+Turning an app on asks for missing permissions macOS can prompt for. In an attended chat, if access is still missing and macOS can't ask again, Osaurus can show a panel with **Open System Settings**, **Try Again**, and **Not Now**. Workflows you start in chat can ask for required access before they run.
 
 | App | macOS permission | Notes |
 |---|---|---|
@@ -62,7 +62,7 @@ Most actions follow your normal [tool permission](/tools#tool-permissions) setti
 - **Sending** a message or an email.
 - **Deleting** a calendar event or a reminder.
 
-No setting can make sending silent. If you set Mail to run automatically, that only covers saving drafts.
+No setting can make sending silent, including **Never Ask** on an agent. If you set Mail to run automatically, that only covers saving drafts.
 
 When the Orchestrator turns on Mail, Messages, or Shortcuts for an agent, its plan also includes a warning, because these apps can act for you: send mail or messages, or run any shortcut.
 
@@ -76,6 +76,7 @@ When the Orchestrator turns on Mail, Messages, or Shortcuts for an agent, its pl
 - **Messages joins Courier.** If you connect Messages later from a suggestion card in a new chat, it's added to Courier. Suggestions for other apps, like Contacts or Maps, make a new teammate instead.
 - **Off means off.** If an app is off for an agent, that agent can't reach it in any way.
 - **Outside apps can't use these.** Apps that connect to Osaurus from outside can't use your Apple apps.
+- **Trusted senders on channels.** In [Agent Channels](/agent-channels), **Trust Allowlisted Senders** (off by default) lets allowlisted senders on supported messaging accounts use the agent's enabled Apple tools when the policy permits the call without approval. Protected sends and deletes still can't run on a channel.
 
 There's no Weather tool.
 
@@ -110,6 +111,7 @@ Notes, Mail, Music, and Messages sending use AppleScript; reading Messages needs
 - `messages_send` checks delivery before falling back to SMS, and never re-sends when the outcome is unknown.
 - `shortcuts_run` output is capped at 1 MiB.
 - `location_current` waits for the macOS location dialog (up to 2 minutes) instead of failing while it's on screen.
+- `mail_list`, `mail_search`, and `mail_thread` report `matched` and `scanned`. A Mail timeout isn't retryable: Mail may still be working on the original request.
 
 ### Off means off
 

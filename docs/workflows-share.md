@@ -24,7 +24,7 @@ flowchart LR
 You need an [Osaurus ID](/glossary#osaurus-id) to publish. If you don't have one yet, the Share sheet tells you, and **Open Identity Settings** takes you there to set it up.
 
 1. Click **Workflows**, the second icon on the narrow strip along the left edge of the window.
-2. Click the **…** next to the workflow you want to share and choose **Publish…**. (You can also click **Share…** at the bottom of a workflow's page, or on the card that appears right after you save one.)
+2. Select the workflow in the sidebar, then choose **Share…** from its **…** menu. You can also click **Share…** in the Architect preview after adding a workflow.
 3. Choose **Publish to store.osaurus.ai**.
 4. Under **Who can see it**, choose **Unlisted**. Only people you give the link to can open it.
 5. Check the name and description under **Listing Details**. This is what people see first. You can also pick up to three **Topics**, like Writing or Productivity.
@@ -97,8 +97,8 @@ Once it's approved, it shows up in the store. Updates to a Public workflow are r
 1. Your link opens the workflow's page on store.osaurus.ai: what it does, its steps, and any example runs.
 2. They click **Install workflow**. Osaurus opens on their Mac. (They'll need Osaurus installed.)
 3. Osaurus shows a review: every step, any code, the websites it contacts, the keys it needs, and whether it's signed by you.
-4. They go through setup: pick their models, add their own keys, and give any permissions it needs. Anything they skip leaves it marked **Needs setup** until they finish.
-5. It's ready to run on their Mac.
+4. They continue through the **Add Workflow** installer. It downloads needed chat, image or video models and sets up the sandbox and packages. It asks for things only they can provide, such as a model choice, keys, folders or a required Mac app.
+5. After they click **Install**, they can choose **Continue in Background** and follow progress under **Installing** on Workflows Home. Installation can resume after relaunch. The workflow is added when installation finishes; a model skipped with **Skip for Now** still needs to be chosen before the workflow can run.
 
 For safety, Osaurus only installs from links to store.osaurus.ai.
 
@@ -106,14 +106,14 @@ For safety, Osaurus only installs from links to store.osaurus.ai.
 
 Prefer not to publish a page? Save the workflow as a file and send it however you like, by email, AirDrop or a shared folder. No Osaurus ID or account needed.
 
-1. Click the **…** next to the workflow and choose **Save as File…** (or click **Share…** and choose **Save as a file**).
+1. Select the workflow, open **… → Share…**, and choose **Save as a file**.
 2. Choose your options:
    - **Suggest the models I use**: tells the other person which models worked for you.
    - **Include how to connect my MCP servers**: tells them how to connect the same outside services ([MCP](/glossary#mcp) servers) your workflow uses. It includes the names of any keys, never the keys themselves.
    - **Sign with my Osaurus ID**: shows the file came from you.
 3. Check **What they'll review**, then click **Save…**.
 
-The file ends in `.osaurustemplate`. To install one, the other person clicks **Import** on their Workflows page, or drags the file onto it. They see the same review and setup as with a link.
+The file ends in `.osaurustemplate`. To install one, the other person chooses **Import a Workflow File…** on Workflows Home or drags the file onto Workflows. They see the same review and installer as with a link.
 
 ## Manage a published workflow
 
@@ -139,7 +139,7 @@ Changed your mind? **Publish Again** brings the page back at the same link.
 If you're in a [workspace](/workspaces), there are two different ways to share:
 
 - **Give them their own copy.** Choose **Workspace** under **Who can see it**. Members find it under **Workflows → Workspaces** and click **Install**. It runs on their Mac with their own keys and models.
-- **Let them run yours.** Turn on **Teammates can run this** under **Who Can Start It** on the workflow's page. A teammate's agent can then start it, but it runs on your Mac with your keys and folders, and Osaurus asks you each time. Your Mac needs to be on for it to work.
+- **Let them run yours.** Turn on **Teammates can run this** under **More Options → Who Can Start It** on the workflow's page. A teammate's agent can then start it, but it runs on your Mac with your keys and folders. Your Mac needs to be on, and your teammate tool-call approval settings apply.
 
 ## Troubleshooting
 
@@ -154,6 +154,7 @@ Your workflow went live, but the password or the workspace sharing didn't save. 
 ### Someone says the link won't install
 
 - Make sure they have Osaurus on a Mac.
+- If installation is still in progress, check **Installing** on Workflows Home. Reopen the install to provide anything it's waiting for.
 - If they see "Osaurus installs template links from store.osaurus.ai only", the link they used isn't the store link. Send them the link from your dashboard.
 - If they see "This template is shared with a workspace you're not a member of", it's set to **Workspace**. Add them to the workspace, or change it to **Unlisted**.
 
@@ -172,5 +173,5 @@ The Osaurus team took the page down, and it can't be published again from your M
 - **What's in a template:** the steps, their schemas, model slots, secret names, MCP servers, plugins, tools, permissions and dependencies. Stripped from every export: secret values, saved answers, install bindings, run history and absolute paths. Anything that looks like a key in MCP connection hints becomes `YOUR_KEY`. Your own tags aren't exported.
 - **Install receipts:** after someone installs, Osaurus sends a receipt signed with their Osaurus ID (`POST /workflows/:id/installs`). The registry counts one install per workflow per Osaurus ID. Without an Osaurus ID, no receipt is sent.
 - **Share card:** a 1200×630 image with the name, summary, `@handle`, link and QR code.
-- **Workspace sharing vs hosted runs:** workspace visibility shares a template that members install. **Teammates can run this** shares no template; a teammate's link appears under **All → On teammates' Macs** and each call goes through **Require Approval for Teammate Tool Calls**.
+- **Workspace sharing vs hosted runs:** workspace visibility shares a template that members install. **Teammates can run this** shares no template; it gives teammates a link to run it on your Mac, subject to **Require Approval for Teammate Tool Calls**.
 - **Agent templates** publish the same way. See [Agent Templates](/agent-templates).

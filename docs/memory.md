@@ -1,25 +1,25 @@
 ---
 title: Memory
 sidebar_label: Memory
-description: Your AI remembers what matters and forgets the noise — privately, on your Mac. Facts about you, key takeaways, and short summaries of past chats, never leaving your machine.
+description: Osaurus stores facts, preferences, and short summaries of past chats on your Mac and recalls what is relevant.
 ---
 
 # Memory
 
-Talking to an assistant that forgets you the moment a chat ends gets old fast. Osaurus keeps a small, useful [memory](/glossary#memory) of who you are and what you've worked on — entirely on your Mac. Think of it as a smart secretary who knows your context, not a tape recorder of every sentence.
+Talking to an assistant that forgets you the moment a chat ends gets old fast. Osaurus keeps a small, useful [memory](/glossary#memory) of who you are and what you've worked on. The built-in memory store is on your Mac.
 
-Memory is on by default and works in the background. It needs a [Core Model](/glossary#core-model) — a small helper model Osaurus uses behind the scenes — which is set up for you on macOS 26 and later.
+Memory is on by default. To turn chats into summaries and facts in the background, Osaurus uses a [Core Model](/glossary#core-model), which defaults to Foundation on macOS 26 and later.
 
 ## Get started
 
-1. Open **Settings** (the gear icon at the bottom of the strip on the left edge of the window, or `⌘ ,`) → **Models → Model Defaults → Core Model** and check a model is picked. **Memory only works when a Core Model is set.**
+1. Open **Settings** (the gear icon at the bottom of the strip on the left edge of the window, or `⌘ ,`) → **Models → Model Defaults → Core Model** and check a model is picked for automatic memory.
 2. Open **Settings → Memory → Settings** to confirm **Enable Memory** is on (it is by default).
 3. Just chat. When a chat ends, Osaurus saves what's worth remembering in the background.
 
-No tagging. No "save this". No special prompts.
+Automatic memory doesn't need special prompts. To save a fact immediately, enable **Memory Recall** for the agent and ask it to remember the fact.
 
-:::warning[Memory needs a Core Model]
-Osaurus saves memories using your **Core Model**, a small, fast model kept for background work. **Without one, nothing gets saved to memory.**
+:::warning[Automatic distillation needs a Core Model]
+Without a Core Model, Osaurus can't turn chats into summaries and pinned facts automatically. Existing memories can still be recalled, and the `remember` tool doesn't need the Core Model to save a fact.
 
 On macOS 26 and later, the default is Apple's built-in **Foundation** model (see [Apple Intelligence](/models/apple-intelligence)) — nothing to set up. On older macOS, pick one in **Settings → Models → Model Defaults → Core Model**. `gemma-4-e2b-it-4bit` is a great [local model](/glossary#local-model) choice; `anthropic/claude-haiku-4-5` works if you've connected a cloud [provider](/glossary#provider).
 :::
@@ -37,7 +37,7 @@ Lasting facts about you. Two kinds:
 
 ### Pinned facts — takeaways worth keeping
 
-Specific facts from past chats that are worth remembering: *"Working on a Tauri-based note app", "Allergic to tree nuts", "Daughter's name is Maya"*. Facts you stop mentioning slowly fade; facts that keep coming up stay sharp. They only appear when they're relevant to what you're asking. One-off requests ("read this file and summarize it") aren't saved as facts, so a finished task doesn't come back later as something to redo.
+Specific facts from past chats that are worth remembering: *"Working on a Tauri-based note app", "Allergic to tree nuts", "Daughter's name is Maya"*. Facts you stop mentioning slowly fade; facts that keep coming up stay sharp. When a newer fact has the same key (for example, `user.gym`), it replaces the older one for recall. The old fact remains as history, and recalled facts carry the date they were stated. One-off requests aren't saved as facts.
 
 ### Episodes — short chat summaries
 
@@ -45,16 +45,16 @@ When a chat ends, Osaurus writes a one-to-three-sentence summary of what happene
 
 ### Transcript — the full conversation
 
-Your chats are kept word for word, but they **aren't** added to new chats by default. Osaurus only reads them when you ask for exact wording (*"what exactly did I say about…"*) or when nothing else turns up.
+Your chats are kept word for word, but the whole transcript is never added to a new chat. Osaurus can recall relevant excerpts when you ask about earlier turns or exact wording.
 
 ## When memory shows up in your chats
 
-Memory doesn't tag along on every message. For each message, Osaurus decides whether anything is worth adding:
+Osaurus can combine more than one kind of memory in the same reply. It ranks candidate facts and excerpts, keeps only relevant matches, and fits them into a short block:
 
 - *"What did we talk about last week?"* → a chat summary
-- *"What's my name?"* / *"Remember when…"* → identity
+- *"What's my name?"* → identity
 - A message that mentions a person, project, or topic from past chats → pinned facts
-- *"What were my exact words?"* → the full transcript
+- *"What were my exact words?"* → relevant transcript excerpts
 - A regular question with nothing to recall → **no memory added at all**
 
 Most messages get nothing extra. When something is added, it's short, along with your always-on identity overrides.
@@ -66,7 +66,7 @@ Open **Settings → Memory**. The page shows a few counts, then one row per sect
 - **Profile** — your **identity** (the automatic summary plus your overrides). Click **Sync** to save any pending memory updates right away, and use **Your Overrides** to add facts.
 - **Memories** — browse and search **pinned facts**, with bars showing how relevant each one is and how often it's used, and **episodes** (chat summaries).
 - **Agents & Projects** — memory kept for each agent and each [project](/projects).
-- **Settings** — **Enable Memory**, the Core Model, how much memory goes into a message, how long summaries are kept, and **Consolidation Interval**. **Run Now** tidies memory in one go, and **Last run** shows when it last finished. **Clear All Memory** erases everything (this can't be undone).
+- **Settings** — **Enable Memory**, memory budget, retention, **Consolidation Interval**, and **External Memory Provider**. **Run Now** tidies built-in memory in one go. **Clear All Memory** erases built-in memory and can't be undone. The **Core Model** row opens **Settings → Models → Model Defaults**. You can also change the **Search & Memory Model** there; it takes effect after a restart and rebuilds indexes in the background.
 - **Diagnostics** — the processing queue, logs, and recovery tools.
 
 ### Tidying up
@@ -86,24 +86,28 @@ Done. Your next message in any chat with this agent includes it.
 
 ## Memory is per-agent
 
-Each [agent](/glossary#agent) has its own memory. Your Code Assistant doesn't carry over what your Therapy Buddy knows. Identity overrides are also per-agent unless you set them for everyone.
+Pinned facts and episodes are kept per [agent](/glossary#agent). Your Code Assistant doesn't carry over what your Therapy Buddy knows. Your Profile and its identity overrides are shared across chats that use memory.
 
 Two switches on each of your agents' **Abilities** page (**Settings → Agents →** the agent **→ Abilities**) control this:
 
 - **Memory** — turn it off for an agent that remembers nothing. Nothing is added to its chats, and nothing is saved.
-- **Memory Recall** — lets the agent search its own memory during a chat to pull up past details when it needs them. It's off until you turn it on, and it needs the agent's **Tools** switch on.
+- **Memory Recall** — adds `search_memory` to look things up during a chat and `remember` to save a lasting fact without waiting for distillation. It's off until you turn it on, and it needs **Tools** on. `remember` also needs Memory on globally and for the agent, and isn't offered to delegated workers or through direct HTTP/MCP tool calls.
 
 The [Orchestrator](/glossary#orchestrator) follows **Enable Memory** in **Settings → Memory → Settings**. [Agents →](/agents)
 
 The exception is a **[project](/projects)**: chats inside a project share one memory across every agent used there. A fact from one chat is remembered in another right away — even by agents whose own memory is off. (They read and add to the project's memory without building any personal memory.)
 
+## External memory provider
+
+Under **Settings → Memory → Settings → External Memory Provider**, turn on **Use External Memory Provider** to add recall from one local MCP server alongside the built-in memory. Add the server in **Tools & MCP** first. Only stdio and loopback servers are eligible; presets include Basic Memory, Knowledge Graph Memory Server, and Cognee, or you can map custom tools. Its results appear under **From &lt;server&gt;**. The turn continues with built-in memory if the server fails or exceeds **Recall Timeout** (2 seconds by default).
+
+The external store is shared by all agents with memory on. **Save Conversations to Provider** can copy your exchanges to its store tool, but not delegated runs or automated exchanges. An explicit `remember` save can also be mirrored if a store tool is configured, even if conversation saving is off. Turning off or clearing Osaurus's built-in memory doesn't clear the provider's own store.
+
 ## Privacy
 
-Everything stays on your Mac:
-
 - Your memory is stored only on your Mac, protected by [FileVault](/glossary#filevault), with extra encryption available if you want it. See [Storage](/storage).
-- Saving memories runs on your **Core Model**. By default that's Apple's built-in Foundation model on macOS 26 and later, so even that step never uses the internet.
-- Only choose a [cloud model](/glossary#cloud-model) as your Core Model if you're happy for memory-saving to use it.
+- Automatic distillation runs on your **Core Model**. Apple's built-in Foundation model does that work on your Mac. A [cloud model](/glossary#cloud-model) used for distillation sees the conversation context needed for that job, and a cloud chat model can receive the memory recalled into its prompt.
+- An external MCP provider has to connect locally, but its own storage and network behavior depend on the server you install.
 
 [Security & Privacy →](/security)
 
@@ -112,13 +116,13 @@ Everything stays on your Mac:
 ## Under the hood
 
 - **Injection budget:** when memory is added to a message, it's a compact block of at most about 800 [tokens](/glossary#token) by default, prepended to your message along with your identity overrides. Most messages get zero extra context.
-- **Relevance gate:** a per-turn gate picks which layer (if any) to inject, based on recall signals in the message.
+- **Relevance gate:** recall signals boost relevant layers; matches still need to clear a relevance threshold before they can be included.
 - **Distillation:** sessions are distilled into memory in the background after they end, through the Core Model.
 - **Fact scoring:** each pinned fact has a relevance score that decays over time and is boosted by use.
 - **Consolidation:** decaying stale facts, merging near-duplicates, and pruning old episodes. The last-run time persists across restarts; scheduled passes wait while a model is generating, and **Run Now** skips both the interval and that wait.
 - **Storage:** the memory database is SQLite, with opt-in SQLCipher encryption. See [Storage & Encryption](/storage).
 
-- **Memory Recall:** turning it on gives the agent a `search_memory` tool. It's separate from the per-turn injection above.
+- **Memory Recall:** the `search_memory` and `remember` tools are separate from automatic per-turn injection.
 
 For the full pipeline, the consolidation math, the HTTP [API](/glossary#api), and the search backend, see [Memory Internals](/memory-internals).
 

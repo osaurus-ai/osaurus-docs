@@ -34,7 +34,7 @@ Memory writes are deferred and debounced. Your chat is never blocked on an LLM c
 {episode + entities + pinned candidates + identity delta}
          │
          ├──► insert Episode
-         ├──► insert PinnedFact for each candidate that passes Jaccard dedup
+         ├──► deduplicate pinned facts and supersede overlapping keys
          └──► append identity overrides for any new identity-grade facts
 ```
 
@@ -55,14 +55,12 @@ If `coreModelIdentifier` is `nil`, [`MemoryService.distillSession`](https://gith
          │
          ▼
 [Relevance Gate]
-   ├── pronouns / "we discussed" / "remember when"  → episode
-   ├── "what's my name" / "who am I"                 → identity
-   ├── entity-name hit / explicit recall verb        → pinned
-   ├── "exact words" / "verbatim"                    → transcript
-   └── nothing fired                                 → none (skip memory)
+   ├── Identity question → include a short identity block
+   ├── Past events or entity matches → weight the relevant lanes
+   └── Earlier turns or literal wording → consider transcript excerpts
          │
          ▼
-[Planner: fetch the chosen section under the budget]
+[Planner: threshold keyword/vector hits, fuse ranks across lanes]
          │
          ▼
 [Compact memory block ≤ memoryBudgetTokens (default 800)]
@@ -72,7 +70,9 @@ If `coreModelIdentifier` is `nil`, [`MemoryService.distillSession`](https://gith
 [Prepend to the latest user message]
 ```
 
-The gate picks at most one section, the planner fits it under the token budget, and the block is prepended to your message just before it goes to the model. Most turns inject ~800 tokens or fewer; many inject zero.
+The planner considers pinned facts and episodes together; transcript excerpts are conditional. It drops candidates below their keyword or vector relevance floor, uses weighted reciprocal rank fusion to choose what fits, and renders the selected hits grouped by lane. Recall signals boost a lane and lower its floor; they don't guarantee a match. Identity overrides are separate from this budget. A turn with no relevant hits can get no dynamic memory.
+
+`MemoryCoordinator` routes reads and writes through `BuiltInMemoryProvider` and optionally one `MCPMemoryProvider` (stdio or loopback). A failing or slow external provider doesn't block built-in recall. External results are clipped using the remaining configured budget or a quarter-budget minimum, whichever is larger; the combined block can therefore exceed the built-in budget. Conversation mirroring is controlled separately from copying an explicit `remember` save to a configured store tool.
 
 ## Consolidation
 
@@ -96,6 +96,7 @@ Each fact stores:
 - `salience` — score in `[0, 1]`. Decayed weekly. Evicted below the floor (default `0.2`) once idle for 30+ days.
 - `sourceCount` — number of episodes that mention it
 - `useCount` / `lastUsed` — bumped every time the planner surfaces it
+- An optional fact key and stated date track supersession. Newer facts with the same key become active; superseded facts are kept as history but omitted from ordinary recall. Distillation can infer a key, and `remember` can supply one explicitly.
 
 Episodes carry a one-to-three-sentence summary, topics, entities, decisions, action items, and a salience score; one row is created per session when distillation runs.
 
@@ -106,8 +107,7 @@ Open **Settings → Memory** for the UI, or edit `~/.osaurus/config/memory.json`
 | Setting | Default | Range | Description |
 |---|---|---|---|
 | `enabled` | `true` | — | Master toggle |
-| `embeddingBackend` | `mlx` | `mlx` / `none` | Embedding backend; `none` falls back to FTS5 text matching |
-| `embeddingModel` | `nomic-embed-text-v1.5` | — | Model used by VecturaKit |
+| Search & Memory Model | — | — | The embedding model is selected in **Settings → Models → Model Defaults → Search & Memory Model**. Restart to apply a change; indexes rebuild in the background. |
 | `extractionMode` | `sessionEnd` | `sessionEnd` / `manual` | When the writer runs distillation |
 | `relevanceGateMode` | `heuristic` | `off` / `heuristic` / `llm` | How the read path decides whether to inject memory |
 | `memoryBudgetTokens` | `800` | 100 – 4,000 | Single overall budget for the dynamic section |
@@ -116,35 +116,17 @@ Open **Settings → Memory** for the UI, or edit `~/.osaurus/config/memory.json`
 | `salienceFloor` | `0.2` | 0.0 – 1.0 | Pinned facts below this and idle 30+ days are evicted |
 | `episodeRetentionDays` | `365` | 0 – 3,650 | How long episodes / transcript are kept (0 = forever) |
 
-That's the entire surface — ten settings total.
+External provider settings live in `externalProvider` in `memory.json`, including the selected server, recall/store tool mappings, `recordTurns`, and `recallTimeoutMs` (default 2,000 ms, range 250–10,000 ms).
 
 ## HTTP API
 
 ### Agent attribution: `X-Osaurus-Agent-Id`
 
-Add the `X-Osaurus-Agent-Id` header to a `POST /v1/chat/completions` request to attribute the session — chat history and memory *recording* group under that agent. Memory is **not injected** into the prompt on this passthrough path; memory-enriched requests go through `POST /agents/{id}/run` (the path the in-app chat uses), where the gate picks at most one section and prepends it under the token budget:
-
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="http://127.0.0.1:1337/v1",
-    api_key="osaurus",
-    # Use an agent UUID from GET /agents
-    default_headers={"X-Osaurus-Agent-Id": "9A2B4C6D-1122-3344-5566-77889900AABB"},
-)
-
-response = client.chat.completions.create(
-    model="your-model-name",
-    messages=[{"role": "user", "content": "What did we talk about last week?"}],
-)
-```
-
-Use a real agent UUID from `GET /agents` as the header value.
+On `POST /v1/chat/completions`, this header is checked against an agent-scoped key; it doesn't enable memory injection or recording. Raw inference is logged in Insights, not saved as chat history. Use `POST /agents/{id}/run` or in-app chat to compose agent memory, or [`POST /memory/context`](/api#post-memorycontext) to inspect recall without running inference.
 
 ### Bulk ingest: `POST /memory/ingest`
 
-Useful for seeding memory from existing chat logs or migrating from another system. Distillation flushes immediately at the end of the batch — no waiting on the debounce.
+Useful for seeding memory from existing chat logs or migrating from another system. Unless `skip_extraction` is set, the endpoint waits for distillation and reports its outcome; an unavailable Core Model can leave the import with transcript but no distilled episode.
 
 ```bash
 curl http://127.0.0.1:1337/memory/ingest \
@@ -169,7 +151,7 @@ curl http://127.0.0.1:1337/memory/ingest \
 
 ### Discover agent IDs: `GET /agents`
 
-Returns every configured agent with its pinned-fact count.
+Returns agent IDs and `memory_entry_count` (episodes plus active pinned facts). Built-in agents are listed only to owner callers.
 
 [Full HTTP API reference →](/api)
 
@@ -183,13 +165,13 @@ Agents can search their own memory mid-conversation:
 | `episodes` | Per-session digests |
 | `transcript` | Raw conversation excerpts |
 
-The relevance gate already picks the right slice for context injection — `search_memory` exists for the times an agent decides it needs a specific kind of recall.
+This tool is separate from automatic fused recall. The **Memory Recall** ability also adds `remember(content, key?)`: `content` is a nonempty string of up to 500 characters, intended as one sentence about the user. An optional string `key`, such as `user.home_city`, lets a later fact replace an older one. The tool writes through `MemoryCoordinator` without a distillation call. Memory must be enabled globally and for the agent, and `remember` isn't exposed to delegated workers or direct HTTP/MCP callers.
 
 ## Search backend
 
 When VecturaKit + an embedding model are available, search uses hybrid BM25 + vector matching with MMR reranking.
 
-When VecturaKit isn't available (e.g. embedding model not downloaded yet), Osaurus falls back to FTS5 `MATCH` queries against per-table mirror tables — same Unicode-folded tokenization, no extra setup. SQL `LIKE` is the final fallback for inputs that can't be sanitized into a valid FTS query.
+When VecturaKit isn't available or a local MLX model is resident, Osaurus falls back to FTS5 `MATCH` queries against per-table mirror tables — same Unicode-folded tokenization, no extra setup. Without vector search, recall depends on shared words. SQL `LIKE` is the final fallback for inputs that can't be sanitized into a valid FTS query.
 
 Text queries for Memory and Knowledge drop common English function words ("the", "of", "is"), so a question no longer recalls something just by sharing them; a query made only of function words keeps them. Pinned-fact text matches are ranked by relevance before salience. Turns Osaurus writes itself, such as helper reports, don't trigger recall.
 
@@ -200,7 +182,7 @@ All memory data lives in a local SQLite database with WAL mode — plaintext by 
 | Path | Contents |
 |---|---|
 | `~/.osaurus/memory/memory.sqlite` | Memory database (SQLite; SQLCipher when encryption is on) |
-| `~/.osaurus/memory/vectura/{agent}/` | Per-agent vector index (rebuilt from SQLite as needed) |
+| `~/.osaurus/memory/<embedding-index-directory>/{agent}/` | Per-agent vector index for the selected embedding profile (rebuilt from SQLite as needed) |
 | `~/.osaurus/config/memory.json` | Plaintext config |
 
 ---

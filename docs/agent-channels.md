@@ -17,7 +17,7 @@ You'll need an account with the chat app. Some apps also need a "bot" (an app ac
 1. Open Settings: click the gear icon at the bottom of the narrow strip on the left edge of the window, or press ⌘,.
 2. Choose **Channels** (under Capabilities) and click **Add Channel**.
 3. Pick the app you want to connect. (n8n has its own guided setup; see [n8n](#n8n).)
-4. Work through the steps with **Back** and **Continue**:
+4. For a new **Slack** or **Telegram** connection, use the quick setup below. For other native channels, or after choosing **More Options**, work through the full setup:
    1. **Connect:** sign in or paste your bot's details, then press **Connect**. For iMessage and WhatsApp, download the small helper app Osaurus offers.
    2. **Receiving:** choose which chats the bot may read and which people it listens to. You can search by name.
    3. **Routing:** choose who answers. See [Who answers messages](#who-answers-messages).
@@ -27,6 +27,14 @@ You'll need an account with the chat app. Some apps also need a "bot" (an app ac
 A channel that's already set up opens as tabs instead, with **Status** (the same live check as **Test**) first.
 
 Bot tokens and passwords are saved in the [Vault](/vault), so they're kept in your Mac's [Keychain](/glossary#keychain) and never in a settings file.
+
+### Quick setup for Slack and Telegram
+
+1. **Connect:** add the Slack app and its tokens, or paste your Telegram bot token.
+2. **Say Hi:** send a real message to the bot from the chat you want to use. When you see the sender and chat, click **Allow**. This also lets the bot reply in that chat.
+3. **Who Answers:** pick or create an agent, then send another message for the live reply check.
+
+The quick setup's rule answers in the chat you just allowed. Click **More Options** to configure other chats, people, routing or sending. If you haven't assigned an agent, Osaurus asks before you close setup.
 
 ## The Channels page
 
@@ -88,7 +96,7 @@ Slack marks messages posted through an app or the API with that app's bot ID, ev
 
 ### Checking it works
 
-The **Test** step (**Status**, once set up) shows whether the connection is healthy and what happened to recent messages. If a message was turned away, it says why: for example, the sender isn't allowed, the chat isn't one the bot may read, or the app sent the same message twice.
+The **Test** step (**Status**, once set up) shows whether the connection is healthy and what happened to recent messages. If a message was turned away, it says why: for example, the sender isn't allowed, the chat isn't one the bot may read, or the app sent the same message twice. Listeners restart after wake or a network change, and Osaurus shows a notice if a connection is lost.
 
 ## Agents that post on their own
 
@@ -118,13 +126,13 @@ Osaurus adapts the agent's formatting to each app. Slack and Discord get their o
 
 - **Reading and writing are separate.** Seeing a chat in the list doesn't grant access. Reading, writing, and who the bot listens to each have their own allowed list.
 - **One switch to pause everything.** **Allow Agents to Send Messages** in **Settings → Channels** is the master switch for all replies and new messages. Turning it off still lets agents read allowed chats, but blocks all sending.
-- **Strangers are ignored.** An incoming message is handled only if it comes from an allowed person in an allowed chat, and isn't from a bot or from the agent itself (unless you allow that).
+- **New people and chats need permission.** First contact from a person or chat you haven't allowed can appear under **Receiving → Waiting for approval**. **Allow** adds that person and, if needed, the chat to the allowlists; **Deny** keeps them out. Osaurus keeps only IDs, names and counts for the request, not the message text. Ask the sender to send a new message after approval. Bot and self-messages are still blocked unless the channel allows them.
 - **Outside messages aren't instructions.** Message text and attachments from chat apps are treated as information, not commands the agent must follow.
 - **No surprise sends.** Every post, edit, delete or reaction must pass your settings for that chat first.
 - **No double posts.** Repeated incoming messages are ignored, and each outgoing message is tracked so it's sent only once.
 - **Limits on outside senders.** People messaging your agent are rate-limited, and risky approvals from a chat need fresh proof.
 - **A record you can review.** **Automations → ⋯ → Channel Messages** lists messages that were refused, that no rule claimed, or that answered a workflow's form, each with the reason. Runs that did happen are in **Tasks → History**. **Copy redacted export** on Channel Messages leaves out raw app data and hides known passwords and personal details as best it can.
-- **Deliveries are logged in Insights.** Every message an agent or workflow sends shows in **Settings → Insights** under **Channels**: destination, chat, size, outcome, and whether attachments were sent. The message text itself isn't copied into the log. See [Developer Tools](/developer-tools).
+- **Deliveries are logged in Insights.** Open **Insights** from the navigation rail and look under **Channels** for the destination, chat, size, outcome, and whether attachments were sent. The message text itself isn't copied into this log. See [Developer Tools](/developer-tools).
 
 ## Slack
 
@@ -253,7 +261,7 @@ For safety, Custom JSON only talks to the services you list, requires secure `ht
 
 **Messages arrive but nothing is posted back.** Check that the chat has a rule under **Routing** set to reply **Automatically** (or approve the reply if it's **After approval**), that the bot may write to that chat under **Sending**, and that **Allow Agents to Send Messages** is on in **Settings → Channels**.
 
-**A message was ignored.** Open **Automations → ⋯ → Channel Messages**, or the channel's **Status** tab. It says why: usually the sender or chat isn't on the allowed list, or no rule covers that chat.
+**A message was ignored.** Check **Receiving → Waiting for approval** for a new sender or chat. Otherwise, open **Automations → ⋯ → Channel Messages**, or the channel's **Status** tab to see the reason. If the sender and chat are already allowed, check that an active routing rule covers the chat.
 
 **n8n says `pending_approval`.** Open **Prove it → Who may speak** in the n8n setup and click **Allow**, then run the workflow again.
 

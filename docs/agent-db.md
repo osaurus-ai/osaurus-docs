@@ -110,6 +110,8 @@ When the agent sets an alarm, it also picks what to do if the time passes while 
 
 The agent works the database only through typed `db_*` [tools](/glossary#tool). It doesn't write raw, unconstrained SQL by default. The tools are hidden from the model when the database is off.
 
+When a workflow or another agent delegates to a database-enabled agent, the delegated run uses the target agent's database, not the caller's. Stopping a run also cancels a query that is still running.
+
 **Schema:** `db_schema` (inspect), `db_create_table`, `db_alter_table`, `db_migrate`.
 
 **Writes:** `db_insert`, `db_upsert`, `db_update`, `db_delete`, `db_restore`.

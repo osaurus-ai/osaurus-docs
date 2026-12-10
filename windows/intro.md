@@ -11,13 +11,15 @@ Osaurus for Windows is a free app for using AI on your PC. You chat with AI assi
 
 You choose the AI "brain" (the [model](/glossary#model)) behind each assistant. It can be a [local model](/glossary#local-model) that runs on your PC and works offline, or a [cloud model](/glossary#cloud-model) such as GPT, Claude, or Gemini when you want one. What you write leaves your PC only if you add a cloud model or turn on a feature that needs the internet. Crash reports and anonymous usage data are on unless you [turn them off](/windows/data-and-privacy#what-leaves-your-pc), and don't include your chats.
 
-:::info[Osaurus 1.0]
-Osaurus for Windows is out of beta. It runs on Windows 11 and comes from the [Microsoft Store](https://apps.microsoft.com/store/detail/9P2W5T5WTTZ1?cid=OsaurusDocs). These pages describe version **1.0.4**. Each version's notes are in the app under **Settings → About**.
+:::info[Which version these docs cover]
+These pages describe the Windows **1.0 series**, using **1.0.4** as the baseline. Notes marked **1.0.5 source** describe changes verified in the source tag, not a publicly available update.
+
+The [Microsoft Store listing](https://apps.microsoft.com/detail/9P2W5T5WTTZ1?cid=OsaurusDocs) offers **Osaurus Beta 0.1.10.0**. That is an older build: its screens and features may not match these pages. See [Installation](/windows/installation#updates) to check which version you have.
 :::
 
 <JourneyCards>
   <JourneyCard to="/windows/installation" title="Install" icon="Download">
-    Get Osaurus from the Microsoft Store, check what your PC needs, and find where your data lives.
+    Find the public Windows beta, check what your PC needs, and find where your data lives.
   </JourneyCard>
   <JourneyCard to="/windows/quickstart" title="Get started" icon="Rocket">
     First launch: pick a model, meet the Orchestrator, and find your way around the app.
@@ -37,7 +39,7 @@ Osaurus for Windows is out of beta. It runs on Windows 11 and comes from the [Mi
 - **[Projects](/windows/projects).** Keep a job's chats, files, and memory together, and choose where its data may go.
 - **[Voice](/windows/voice).** Call an agent, dictate into any app, or wake an agent by saying its name.
 - **[Images and video](/windows/images)**, made by a model on your own graphics card.
-- **[Coding plans](/windows/coding-plans).** Use GitHub Copilot or Antigravity with your own subscription.
+- **[Coding plans and runtimes](/windows/coding-plans).** Use GitHub Copilot, connect Antigravity, or bring a compatible runtime.
 - **[Devices & Sync](/windows/devices).** Your chats follow you to your other devices.
 
 ## The same Osaurus, built for Windows
@@ -50,6 +52,6 @@ Osaurus for Windows is a separate app written for Windows, not a copy of the Mac
 
 ## Where to read next
 
-Pages under **Windows** in the top bar are written for the Windows app, one page for each feature, and each one says where it differs from the Mac. Start with [Chat](/windows/chat) and [Workflows](/windows/workflows), or browse the sidebar.
+Pages under **Windows** in the top bar are written for the Windows app. Start with [Chat](/windows/chat) and [Workflows](/windows/workflows), or browse the sidebar.
 
 The rest of the site describes the Mac app. Its pages go into more depth on how features work, and the [HTTP API](/api) applies to Windows too.

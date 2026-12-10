@@ -102,7 +102,7 @@ flowchart TB
 
 ### Main window
 
-Summoned with `⌘;` from anywhere on macOS. **Chat** holds tabs, a sidebar of agents and projects, and a context panel for history and file changes; you can open as many windows as you like. Each tab has its own agent, Working Folder or Sandbox mode, model selection, and conversation history, so you can run several agents side by side. **Workflows** is the library of saved workflows, where the Architect builds and tests them. [Chat →](/chat) · [Workflows →](/workflows)
+Open it from anywhere on macOS with `⌥⌘;` on a fresh install (or your configured global shortcut). The navigation rail includes [Spaces](/spaces), **Chat**, **Workflows**, **Lessons**, **Usage**, **Insights**, and **Settings**. Chat tabs have their own agent, Working Folder or Sandbox mode, model selection, and history. Workflows is where the Architect builds and tests workflows, and where you run saved ones. [Chat →](/chat) · [Workflows →](/workflows)
 
 Voice input lives here too: the microphone in the input bar, plus Wake Word activation and global Transcription Mode.
 
@@ -115,9 +115,9 @@ Voice input lives here too: the microphone in the input bar, plus Wake Word acti
 | General | General, Chat, Vault, Osaurus ID (with Wallet & Credits), Privacy & Security |
 | Sharing | Workspaces, Access, Devices |
 | Models | Local Models, Providers, Model Defaults |
-| Capabilities | Tools & MCP, Channels, Agent Runtimes, Web Search, Voice, Images & Video, Computer & Browser Use |
+| Capabilities | Browser Use, Computer Use, Tools & MCP, Channels, Agent Runtimes, Web Search, Voice, Images & Video |
 | Context | Memory, Projects, Knowledge, Skills |
-| Developer Tools | Server, Sandbox, Insights, Tasks |
+| Developer Tools | Server, Sandbox, Tasks |
 
 Native plugins and MCP connections live inside Tools & MCP; Claude plugin bundles live inside Skills. [Workspaces](/workspaces) connect you with teammates' shared agents and workflows, and [Devices & Sync](/devices) keeps your Macs and iPhone in step.
 
@@ -129,12 +129,12 @@ A local server on port 1337 (configurable). Speaks OpenAI Chat Completions, Anth
 
 The harness is what makes Osaurus more than a thin SDK shim:
 
-- **Orchestrator** — the default agent. It routes rather than doing the work itself: no file tools and no `spawn_agent`. Settings changes go to the **Configurator**; building workflows goes to the **Architect**; saved workflows marked **Osaurus can run this for you** run through `run_workflow`; research, files, browsing, and code go to four built-in **helpers** (Research, Files, Browser, Code). [Orchestrator →](/orchestrator)
-- **Custom agents** — your own agents, each with its own model, tools, sandbox, and memory. They delegate with `spawn_agent`. Fresh installs get a starter team: Planner, Courier, Keeper, Scout, and Builder. [Agents →](/agents)
+- **Orchestrator** — the default agent. Settings changes go to the **Configurator**; building workflows goes to the **Architect**; `run_workflow` runs visible workflows, allowed agents, or enabled built-in helpers. Agents and helpers run as one-step workflows. [Orchestrator →](/orchestrator)
+- **Custom agents** — your own agents, each with its own model, tools, sandbox, and memory. With delegation on, they use `run_workflow` for agents on their own allowed list. The starter team includes Planner, Courier, Keeper, Scout, and (on a Mac set up for coding) Builder. [Agents →](/agents)
 - **Workflows** — typed, repeatable multi-step tasks that the Architect designs, tests, and fixes. A saved workflow runs from the Workflows page, from chat, as a `workflow_<slug>` tool on an agent, from the Orchestrator, or from an automation, and pauses with a form when it needs your input. Runs are recorded in `~/.osaurus/workflows/runs.sqlite`. [Workflows →](/workflows)
 - **Automations** — triggers that start an agent or a workflow: a schedule, a folder change, a webhook, an RSS or SSE feed, a failed run, or app events. Each run goes through a background task queue. [Automations →](/automations) · [Tasks →](/tasks)
 - **Agent Loop** — every chat is an agent loop. The model writes a todo list, calls tools, iterates, and ends with a verified summary or pauses to ask one critical question. [Working in Chat →](/agent-loop)
-- **Memory** — persistent on-device memory with four layers (identity, pinned facts, episodes, and the raw transcript, which is read only for literal recall or as a search fallback). Distillation runs once per session, gated on a configured Core Model.
+- **Memory** — persistent on-device memory with four layers (identity, pinned facts, episodes, and raw transcript). Built-in recall can combine relevant layers under one budget, including transcript excerpts for questions about earlier turns. Automatic distillation needs a Core Model; `remember` can save a fact directly. An optional local MCP provider can supplement built-in recall.
 - **Skills & Methods** — reusable capabilities. [Skills](/skills) are markdown packages of expertise; [Methods](/methods) are scored YAML procedures the agent saved from past runs. Both are discovered and loaded on demand via `capabilities_discover` / `capabilities_load`.
 - **Runtimes** — an agent can run on an external harness instead of the built-in loop. `HarnessRuntimeStore` holds the registered runtimes (Claude Code is seeded on first launch; Pi RPC programs are user-added), and each chat gets its own long-running harness process with a scoped agent token for calling back into Osaurus. [Runtimes →](/harness-runtimes)
 - **Configuration, templates, and bundles** — one declarative document describes agents, automations, channels, providers, and more, with a version history you can compare and revert. [Agent templates](/agent-templates) are portable, optionally signed agent definitions; [Osaurus Bundles](/bundles) let an installer provision agents, skills, MCP servers, and runtimes through `osaurus import`, applied through the same engine. [Configuration →](/configuration)
@@ -161,7 +161,7 @@ An append-only host ABI for native plugins, **v1 through v6**:
 
 [Web search](/web-search) and [browser use](/browser-use) are native built-ins — no plugin install needed.
 
-Plus **remote MCP providers** to aggregate tools from external MCP servers (with elicitation, progress, and annotation-driven default approvals; `ExternalMCPToolPolicy` deny lists still apply on top), **workflow tools** (`workflow_<slug>` for an agent's workflows, `run_workflow` for the Orchestrator), and the **Sandbox** for safe code execution: on macOS 26+ a Linux VM with one container per agent, each with its own filesystem, Linux user, and bridge socket; on macOS 15 a Seatbelt-confined host runner. The sandbox also accepts JSON-recipe plugins so agents can extend themselves without compiling anything.
+Plus **remote MCP providers** to aggregate tools from external MCP servers (with elicitation, progress, and annotation-driven default approvals; `ExternalMCPToolPolicy` deny lists still apply on top), **workflow tools** (`workflow_<slug>` for a custom agent's installed workflows, `run_workflow` for delegation and Orchestrator routing), and the **Sandbox** for safe code execution: on macOS 26+ a Linux VM with one container per agent, each with its own filesystem, Linux user, and bridge socket; on macOS 15 a Seatbelt-confined host runner. The sandbox also accepts JSON-recipe plugins so agents can extend themselves without compiling anything.
 
 Every tool — built-in, folder, sandbox, plugin, MCP-aggregated — returns the same canonical [Tool Contract](/tool-contract) envelope.
 

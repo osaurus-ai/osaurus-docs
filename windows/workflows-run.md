@@ -18,6 +18,12 @@ Once a [workflow](/windows/workflows) is saved, running it takes one click. This
 
 Runs in progress are listed under **Running now** on the home page, and each run page you open is listed in the sidebar under **Runs**.
 
+### Running from the redesigned sidebar (1.0.5 source)
+
+Open the workflow from the sidebar and click **Run now** on its page, or use **Run now** on its sidebar row. The run opens on the workflow's page, not as a separate sidebar entry when the workflow is already listed there. **Back** returns to the workflow, or to **Activity** if you opened the run from there. It does not stop the run.
+
+The page shows what started the run, its current step or outcome, and the next action: **Stop**, **Try again**, or **Run again**, as applicable. When the run needs you, use the form or approval instead. **Recent runs** on the workflow page shows its last runs; **See all** opens its Activity history. See [Workflows](/windows/workflows#redesigned-workflows-section-105-source) for the new Home and sidebar.
+
 ## The run page
 
 At the top of a run page:
@@ -50,6 +56,8 @@ Press **Esc** to close the viewer.
 
 Some workflows stop partway to ask you something in a short form. The run waits: its dot in the sidebar turns amber, and **Running now** shows **Respond**. Open the run, fill in what it asks, and click **Continue**.
 
+**1.0.5 source:** What you type into a waiting form is kept as a draft until you submit it. A form can have its own expiration; time spent waiting for you doesn't use up the step's execution timeout. A workflow file approval lists the full paths and where they are.
+
 ## When something goes wrong
 
 When a run fails, the run page shows where it stopped and why, with:
@@ -75,7 +83,7 @@ A workflow may need things before it can run: a model for each step, a key, a fo
 
 Some workflows need extra programs, such as a video downloader. These install into a [sandbox](/windows/sandbox) of the workflow's own, never onto this PC.
 
-On the **Dependencies** step (or **Install dependencies** on the workflow's page), click **Install**. The first install also starts the sandbox, so it can take a few minutes. Before you press **Install**, the row names the packages it will put in the sandbox, for example "yt-dlp (pip)". Osaurus waits for up to 30 minutes for the install to finish. If it doesn't finish, press **Install** again; what was already installed is kept.
+On the **Dependencies** step (or **Install dependencies** on the workflow's page), click **Install**. The first install also starts the sandbox, so it can take a few minutes. Before you press **Install**, the row names the packages it will put in the sandbox, for example "yt-dlp (pip)". In the 1.0.5 source it says **Sandbox** when it needs an environment but no extra packages. Osaurus waits for up to 30 minutes for the install to finish. If it doesn't finish, press **Install** again; what was already installed is kept.
 
 ## Connections
 
@@ -110,9 +118,15 @@ A workflow can run by itself, at times you choose or whenever files change in a 
 3. Under **What the workflow gets**, fill in each input with fixed text or a value from what started it, such as `{{trigger.name}}`. A watcher can pass the changed files.
 4. Set when it runs, and click **Save**.
 
-The home page's **Automations** button goes to the same place. You can also tell the Architect when to run it while you build it (see [Run it on a schedule straight away](/windows/workflows-build#run-it-on-a-schedule-straight-away)).
+The Workflows home page's **Automations** link opens the schedule settings. You can also tell the Architect when to run it while you build it (see [Run it on a schedule straight away](/windows/workflows-build#run-it-on-a-schedule-straight-away)).
 
-A run started this way shows **Automation ·** and the automation's name, and is listed with the workflow's other runs.
+A run started this way is listed with the workflow's other runs. In 1.0.4 it shows **Automation ·** and the automation's name; the 1.0.5 source shows what triggered the run, such as **On schedule**.
+
+### When it runs (1.0.5 source)
+
+Use **When it runs** on the workflow's page or the **Automate** bolt on its sidebar row. Pick a schedule preset, or choose a folder trigger and pick a folder. The page shows each automation as a sentence with a switch, and shows its next run when known. A one-click schedule that is already on offers **Undo**. **Custom…** opens the full schedule or watcher editor in Settings.
+
+If a required input is missing, the automation is saved off. Choose **Fill in what it uses**, supply the input, then turn it on. The workflow's Activity history also shows trigger attempts that could not start.
 
 ## Other ways to run it
 

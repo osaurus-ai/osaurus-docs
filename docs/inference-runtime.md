@@ -124,9 +124,9 @@ macOS manages swap: Osaurus no longer shows swap warnings or asks for a "Use Any
 
 ## Model loading and eviction
 
-Lazy loading: selecting a model in chat only records the choice. The first **Send** loads the weights and prefills the real request, so neither app launch nor opening a chat window loads a model. Each window keeps its own model and agent context (system prompt, memory, tools) for the prefix cache.
+Selecting a model in chat records the choice. **Load Model While Typing** (on by default) can preload its weights when you start typing in an empty composer. It uses a free slot under normal memory pressure and won't evict a resident model or cancel another load. It doesn't prefill or send the prompt. That happens on **Send**. Each window keeps its own model and agent context for the prefix cache.
 
-When a user switches to a remote model or closes a window, a GC pass checks all open windows and unloads any local model no longer referenced (unless **Keep Model Loaded** is on). The warm-up indicator (yellow dot) signals when a model is loading.
+After a model unloads, the next cold load can show why: for example, the model was idle, memory was low, or another model needed the slot.
 
 ### Eviction policy
 
@@ -139,18 +139,19 @@ Configurable in **Settings → Server → Server Settings → Model Memory → E
 
 ### Idle residency
 
-**Settings → Server → Server Settings → Model Memory → Model Residency** controls how long weights stay resident after the last stream releases its lease:
+**Settings → Server → Server Settings → Model Memory → Unload Model** controls how long weights stay resident after use:
 
 | Control | Behavior |
 |---|---|
-| **Keep Model Loaded** | Off by default. On keeps weights resident through idle time and window close; permanent residency is an explicit opt-in. |
-| **Unload After** | Shown while Keep Model Loaded is off. **30 seconds** (default), 5 / 15 / 30 minutes, 1 hour, or **Immediately** (unload when the last generation finishes). A timed choice also unloads when the last chat window using the model closes; active requests finish first. |
+| **Automatic** (default) | Keeps a chat model loaded until its last window closes or the **Idle Limit** passes (1 hour by default; can be turned off). Sleep counts. API, plugin, agent, and paired-device requests don't set this deadline. |
+| **Fixed wait** or **Immediately** | Unloads after the selected wait when no request is using the model. Applies regardless of the request source. |
+| **Never** | Does not unload the model through the idle policy or automatic memory-pressure cleanup. You can still unload it manually. |
 
-A 15-minute value saved by older versions (the former default) migrates to 30 seconds once on upgrade; Never, Immediately, and other durations are kept.
+Under **Automatic**, eviction, critical memory pressure, and manual unload can also release resident weights. The menu bar panel shows loaded models and lets you unload them.
 
 ### Wired residency and allocator caps
 
-**Server → Memory Safety → Keep Model in Memory** requests GPU residency (wired pages) while a local model is loaded. It's on by default when the model fits the GPU working-set ceiling and the OS reserve. Other apps may slow down because wired pages can't be reclaimed; turning it off lets the OS evict model pages, which can slow replies under memory pressure. Saving reloads the model before its next request. It's independent of **Keep Model Loaded** and the idle timer. A model that doesn't fit still loads in Safe Auto with an advisory; Strict keeps its admission checks.
+**Server → Memory Safety → Lock Model Memory** requests GPU residency (wired pages) while a local model is loaded. It's on by default when the model fits the GPU working-set ceiling and the OS reserve. Other apps may slow down because wired pages can't be reclaimed; turning it off lets the OS evict model pages, which can slow replies under memory pressure. Saving reloads the model before its next request. It's independent of **Unload Model**. A model that doesn't fit still loads in Safe Auto with an advisory; Strict keeps its admission checks.
 
 In **Resolved Plan**, **Load Allocator Cap** is a freed-buffer reuse target during loading; inference uses a separate process-wide target based on loaded models, the execution path, and admitted headroom. **Allocator Cache Cap (MB)** bounds both after reload; blank keeps the profile's load target and runtime-managed inference reuse. This is MLX's soft reuse policy, so it doesn't limit live weights, KV state, or physical RAM. `/admin/cache-stats` reports the selected target at `memory_safety.memory_status.cache_limit` and actual occupancy at `mlx_cached_bytes`.
 

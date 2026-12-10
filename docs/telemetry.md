@@ -52,6 +52,12 @@ Usage data answers three questions:
 
 Every event also includes your Mac's memory size, rounded to a standard tier (like 16 GB or 32 GB), so we can tell whether a feature struggles on smaller Macs, and which kind of build you're running (the regular app, the beta, or a developer build). Events about sharing, keys, and devices only say that something happened, never which site, key, device, or person. The full list is in [Under the hood](#under-the-hood).
 
+### Sync connection metrics
+
+On Mac 1.0.20, [Devices & Sync](/devices) can report connection metrics to Osaurus's project on [Iroh Services](https://services.iroh.computer). This requires **Find Devices → Anywhere (Beta)**, your consent to **Share Anonymous Usage Data**, and metrics to be enabled in the downloaded Sync server list. The report includes connection counts (direct or relayed), connection timing and sync counters. It doesn't include names, account or conversation IDs, or content.
+
+Turning off **Share Anonymous Usage Data** stops these reports without disabling Sync. It doesn't change your crash reporting choice. The relay still needs the ordinary network information required to make the connection; see [Devices & Sync → Servers](/devices#servers).
+
 ## Crash reports
 
 Crash reports are a **separate switch** from usage data. Unlike usage data, they're **on from the first launch** in the app you download, so even a crash during setup gets reported. They contain no personal information.
@@ -68,11 +74,12 @@ If you build Osaurus from its source code, **both are off**. The special keys th
 
 ## Under the hood
 
-This section is the detailed reference. The upstream [`TELEMETRY.md`](https://github.com/osaurus-ai/osaurus/blob/main/docs/TELEMETRY.md) is the exhaustive, authoritative list.
+This section is the detailed reference. See the upstream [`TELEMETRY.md`](https://github.com/osaurus-ai/osaurus/blob/1.0.20/docs/TELEMETRY.md) for the application event list and [`SYNC.md`](https://github.com/osaurus-ai/osaurus/blob/1.0.20/docs/SYNC.md) for connection metrics.
 
 ### Services used
 
 - **Usage analytics:** [Aptabase](https://aptabase.com), an [open-source](https://github.com/aptabase/aptabase), privacy-first analytics project.
+- **Sync connection metrics:** Iroh Services, separately from Aptabase but controlled by the same usage-data choice. Mac 1.0.20 uses `osaurus-sync` `0.1.0-beta.10`; if it rejects a downloaded metrics setting, Sync reopens without metrics.
 - **Crash and hang reports:** Sentry.
 
 ### Analytics consent states

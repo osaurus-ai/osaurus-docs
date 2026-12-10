@@ -106,7 +106,7 @@ A workflow the [Architect](#architect) is still building. It isn't ready to run 
 
 ### End-to-end encryption {/* #end-to-end-encryption */}
 
-Scrambling a message so only the sender and the receiver can read it. Anything in between, including Osaurus's own relay servers, sees only scrambled data.
+Locking a message so only the two ends of the connection can read it. The services in between carry the locked content but don't have the key. For [Devices & Sync](/devices), the ends are your paired devices. For an [encrypted Osaurus Cloud turn](/cloud-encryption), they're your Mac and the verified model enclave.
 
 ### Endpoint {/* #endpoint */}
 
@@ -126,7 +126,7 @@ The file format for local models on Windows, the same one LM Studio and Ollama u
 
 ### Helpers {/* #helpers */}
 
-Four built-in assistants the [Orchestrator](#orchestrator) can call on for quick jobs: **Research** (web search with sources), **Files** (your Working Folder), **Browser** (websites, including ones you're signed in to), and **Code** (running code safely). See [Orchestrator](/orchestrator).
+Built-in assistants the [Orchestrator](#orchestrator) can call on for quick jobs: **Research** (web search with sources), **Files** (your Working Folder), **Browser** (websites, including ones you're signed in to), and **Code** (running code safely). The optional **Computer** helper uses Mac apps through [Computer Use](/computer-use) and is off by default. See [Orchestrator](/orchestrator).
 
 ### Hugging Face {/* #hugging-face */}
 
@@ -134,11 +134,15 @@ A website where AI models are published. Osaurus downloads most local models fro
 
 ### Insights {/* #insights */}
 
-The screen in **Settings → Developer Tools → Insights** where you can review the [activity log](#activity-log): what ran, what left your Mac, and what it cost. Workflow runs have their own tab. On Windows it's **Settings → Insights**; see [Your Data](/windows/data-and-privacy).
+The screen in the Mac navigation rail where you can review the [activity log](#activity-log): what ran, what left your Mac, and what it cost. Workflow runs have their own tab. On Windows it's **Settings → Insights**; see [Your Data](/windows/data-and-privacy).
 
 ### Installed workflow {/* #installed-workflow */}
 
 A [workflow](#workflow) that's set up and ready on your Mac, whether you built it, it came with Osaurus, or you installed it from someone's link or file.
+
+### Instance {/* #instance */}
+
+A separate Osaurus environment on the same Mac, with its own chats, agents, settings, and keys. These used to be called Spaces. See [Storage](/storage).
 
 ### JSON / YAML {/* #json-yaml */}
 
@@ -196,7 +200,7 @@ The built-in assistant every new chat starts with, named **Osaurus**. It answers
 
 ### Osaurus Cloud {/* #osaurus-cloud */}
 
-The label for hosted models in the model picker. They run through [Osaurus Router](#osaurus-router) and are paid for with [credits](#credits).
+The label for hosted models in the model picker. They run through [Osaurus Router](#osaurus-router) and are paid for with [credits](#credits). Supported Mac chat models can use [end-to-end encryption](/cloud-encryption).
 
 ### Osaurus ID {/* #osaurus-id */}
 
@@ -276,6 +280,10 @@ The encrypted connection Osaurus sets up automatically between your Mac and your
 
 A ready-made playbook that teaches agents how to do a kind of task, like research or working with calendars. Agents load the right skill when it's needed. See [Skills](/skills).
 
+### Space {/* #space */}
+
+A board for [widgets](#widget) in the main window. **Home** is the default Space. See [Spaces & Widgets](/spaces).
+
 ### Speculative decoding {/* #speculative-decoding */}
 
 *(technical)* A way to make a local model reply faster: it guesses several words ahead, then checks them all at once, keeping the ones that are right. The answer is the same; only the speed changes. In Osaurus it's **Off (AR)** or **On (Adaptive)** in the model picker. See [Models](/models#speculative-decoding).
@@ -337,6 +345,10 @@ The one place on your Mac for every key, password, and sign-in your agents, work
 ### Wake word {/* #wake-word */}
 
 A word or phrase, like an agent's name, that opens a chat hands-free when you say it. See [Voice](/voice).
+
+### Widget {/* #widget */}
+
+A card on Home or another [Space](#space) that displays a workflow's result so you don't have to open the run. See [Spaces & Widgets](/spaces).
 
 ### Workflow {/* #workflow */}
 
