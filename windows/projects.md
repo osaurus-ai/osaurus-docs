@@ -71,7 +71,7 @@ Each project has one of three rules:
 
 | Rule | What it means |
 |---|---|
-| **Any model** | Cloud models can answer and see its chats as written. With the [privacy filter](/windows/privacy-filter) on, this reads **Any model, filtered**: names, numbers, and addresses are swapped out before anything is sent, and put back in the reply. |
+| **Any model** | Cloud models can answer. With the [Privacy Filter](/windows/privacy-filter) on, this reads **Any model, filtered**: the filter replaces detected details before sending the request and restores them in the reply. |
 | **Local models only** | No cloud model ever sees the project. An agent's tools, such as web search, can still reach the internet, and the project's Record lists each time one does. |
 | **Offline** | Local models, and no tool that reaches the internet. Nothing in the project leaves this PC. |
 
@@ -80,6 +80,8 @@ A chat outside any project counts as **Any model**.
 This is the one choice that can't be taken back: what a cloud model has seen, it has seen. You can tighten a rule whenever you like, and it takes effect from each chat's next message. Loosening it asks you first. Moving a chat into a project with a looser rule asks first too.
 
 In a project that keeps to local models, Osaurus uses a model on this PC even if the agent normally uses a cloud one. If the agent is locked to a cloud model, runs on another computer, or no local model is downloaded, the chat says so ("Nothing was sent") and offers to change the model or **Move this chat out**. Nothing is sent before that check. In an **Offline** project, tools that could reach the internet aren't offered at all: the browser, web search, MCP servers, workflows, and channels.
+
+**1.0.5 source:** For **Local models only** and **Offline** projects, workflow cards and outputs, approval notices, and forms also stay off other devices. Answer those prompts on this PC.
 
 ## Move chats in and out
 

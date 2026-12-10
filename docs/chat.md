@@ -6,34 +6,33 @@ description: How to use the Osaurus chat window — opening it from anywhere, th
 
 # Chat
 
-The chat window is where you talk to your AI. Press `⌘;` from anywhere on your Mac, ask a question, then press `⌘;` again to hide it and get back to what you were doing. You don't need a browser or a separate app.
+Chat is where you give Osaurus a task or ask it a question. Use **Ask Osaurus** on [Home](/spaces) to open a new chat, or click **Chat** in the main window's rail to return to a conversation.
 
 ## Get started
 
-1. Press **`⌘;`**. The chat window appears.
-2. Type your message in the box at the bottom.
+1. Press **`⌥⌘;`** (Option-Command-semicolon) to show Osaurus, or open it from Spotlight. Older installs may still use **`⌘;`**.
+2. Select **Chat** if Home is open, then type a message in the box at the bottom.
 3. Press **Return** to send. The reply appears as it's written.
-4. Press **`⌘;`** again (or **Esc**, or click outside the window) to hide it.
+4. Press the same shortcut again to hide the window. **Esc** first closes any open menu, prompt, or panel, then dismisses the window.
 
 Every new chat starts with the [Orchestrator](/glossary#orchestrator), the [agent](/glossary#agent) built into Osaurus, unless you've chosen a different agent for new chats. To change it, ask the Orchestrator something like *"start my new chats with Planner"*. Switching agents inside one chat doesn't change it.
 
 | What you want | How |
 |---|---|
-| Open or hide the chat window | `⌘;` |
-| Hide the window | `⌘;` again, `Esc`, or click outside |
+| Show or hide Osaurus | `⌥⌘;` by default (`⌘;` on older setups) |
 | Start a new chat | `⌘ N` (it stays in the current [project](/glossary#project)) |
 | Open a new chat window | `⇧ ⌘ N` |
 | Find text in this chat | `⌘ F` |
 | Open Settings | The gear at the bottom left of the window, or `⌘ ,` |
 
-If `⌘;` clashes with another app, change it in **Settings → General → Global Hotkey**.
+If the shortcut clashes with another app, change it in **Settings → General → Startup → Global Hotkey**.
 
 ## The chat window
 
 The window has three parts, left to right.
 
-- **The navigation rail.** The narrow strip on the left edge of the window. **Chat** and **Workflows** are at the top. **Usage** (your [Osaurus Cloud](/glossary#osaurus-cloud) balance) and **Settings** (the gear) are at the bottom. Settings opens inside this same window. Click **Chat** to come back to your conversation.
-- **The sidebar.** Your list of chats. See [The chat list](#the-chat-list). Show or hide it with the sidebar button at the left of the toolbar (or `⌘ B`), and drag its inner edge to resize it.
+- **The navigation rail.** From the top: [Spaces](/spaces) (Home and your boards), **Chat**, and **Workflows**. Near the bottom are **Lessons** (a separate guided-learning window), **Usage** (your Osaurus Cloud balance), **[Insights](/developer-tools#insights)** (this Mac's activity), and **Settings**. Click **Chat** to return to your conversation.
+- **The sidebar.** Your list of chats. See [The chat list](#the-chat-list). Show or hide it with the sidebar button at the left of the toolbar (or `⌃⌘S`; `⌘B` also works), and drag its inner edge to resize it.
 - **The conversation.** The chat's title sits at the top, with your messages, the agent's replies, and the message box underneath. **Find** (`⌘ F`) adds a search bar above the conversation.
 
 Long chats also show a thin strip with one mark per message you sent. Hover over it to see previews, and click a mark to jump there.
@@ -48,11 +47,11 @@ The sidebar lists your chats, grouped from top to bottom:
 
 - **Osaurus** — the Orchestrator and its recent chats.
 - **Pinned** — chats you've pinned, from any agent.
-- **Agents** — one row per agent, with that agent's recent chats under it. Click an agent to open or fold its chats, or use the row's **+** for a fresh chat. The **+** beside the **Agents** heading creates a new agent.
+- **Agents** — one row per agent, with **New chat** and its most recent chats under it. **All N chats** opens the full list for that agent. The **+** beside the **Agents** heading creates a new agent.
 - **Your projects** — one group per [project](/projects), with its chats. The group's **+** starts a chat in that project, and its gear opens the project's settings.
 - **Agents on your other Macs**, your [workspaces](/glossary#workspace), and **Shared with you**, when you have any.
 
-The search field at the top finds agents and workspaces by name and chats by title.
+The search field at the top finds agents and workspaces by name and chats by title. **All chats** opens a searchable list of chats on this Mac, including message-text search and an **Archived** filter. To act on several chats at once, hover and tick their checkboxes or choose **Select chats** from the **Agents** menu.
 
 Right-click a chat (or use its **⋯** menu) for **Stop** (while it's working), **Open in New Window**, **Rename**, **Pin**, **Move to Project**, **Tasks from This Chat** (when the chat started background work; see [Tasks](/tasks)), **Export…**, **Archive**, and **Delete**.
 
@@ -75,12 +74,22 @@ Click the model button in the message box. You'll see a **Provider** column and 
 
 - **Favorites.** The Cloud list shows your favorites plus the Cloud model you're using now. Click the star to add or remove one. **More models** opens the full list.
 - **Cloud browser.** Search by model or company, and filter by **Category** or **Context** (how much the model can take in). Models with published prices show their starting price in [credits](/glossary#credits). Choosing a model closes the browser; starring one keeps it open. **Manage Credits** opens your account.
-- **Model options.** Some models add an options column with choices like **Reasoning Effort** (how hard to think, or simply On and Off), **Speculative Decoding** for some local models (see [Models](/models#speculative-decoding)), and other switches. Each shows your choice or the model's default, with **Reset to default** if you've changed it.
+- **Model options.** Depending on the model, the options column may include **Thinking**, **Reasoning Effort**, or **Speculative Decoding** (see [Models](/models#speculative-decoding)). Choices are saved for this chat and model. For a reasoning choice you want to reuse, the footer offers **Make default for** the model, or for the agent if it has its own reasoning default. **Restore built-in** removes a saved model default.
 - **Runtimes.** Next to the providers, each [runtime](/harness-runtimes) such as **Claude Code** has its own column. Picking one hands this agent's chats to that outside program; picking an ordinary model switches it back. You can't switch while a reply is running.
 - **Loading.** Choosing a model on your Mac doesn't load it right away. It loads when you send your first message. The button is gray until the model is loaded, then turns green.
 - **Switching mid-chat.** If you move a chat off a model on your Mac, Osaurus mentions that the next reply has to re-read the whole conversation, so it may take a moment. Switching between cloud models shows no warning.
 
+If your agent uses **Lock Model**, a fixed lock replaces the picker. If its model or provider is unavailable, the chat can't send until you restore it or change the agent's model in Settings. This lock is separate from the encryption indicator.
+
 To check your Osaurus Cloud balance, hover over **Usage** in the navigation rail (or click it to keep it open). **Add Credits** tops up your balance; **View all** opens **Settings → Osaurus ID → Wallet & Credits**.
+
+### Local, encrypted cloud, and standard cloud turns
+
+Local model inference stays on your Mac. To use encrypted cloud inference, pick an Osaurus Cloud model from the **Encrypted** group or look for the **Encrypted** badge in the full model browser. The composer shows whether the selected route is encrypted, and a lock beside a reply shows its verification status on hover.
+
+On an [encrypted Osaurus Cloud turn](/cloud-encryption), only the verified enclave opens the model request. Osaurus Router and the provider can't read the prompts and replies on that route. Standard cloud inference, including turns marked **Not encrypted** after fallback, doesn't have this protection. The normal [Privacy Filter](/privacy-filter) policy applies on fallback. Change encryption or filtering for encrypted turns in **Settings → Privacy & Security → Privacy Filter → End-to-End Encryption**.
+
+This protects inference, not separate calls to online tools or sharing services. Use [Insights](/developer-tools#insights) to see the events recorded on your Mac.
 
 ## Get things done
 
@@ -131,7 +140,7 @@ To choose how long these copies are kept, go to **Settings → Privacy & Securit
 | Find a past chat | Type in the search field at the top of the sidebar |
 | Keep a chat at the top | Right-click → **Pin**. It moves to **Pinned** until you unpin it. |
 | Stop a chat that's working | Right-click → **Stop** |
-| Put a chat away | Right-click → **Archive**. To see archived chats, hover the **Agents** heading, open its **⋯** menu, and choose **Show Archived**. |
+| Put a chat away | Right-click → **Archive**. To find it later, open **All chats → Archived**, or choose **Archived chats** from the **Agents** menu. |
 | Delete a chat | Right-click → **Delete** |
 | Delete one AI reply | Use the reply's menu; you can delete your matching message too |
 | Clear the current chat | Type `/clear` in the message box |
@@ -157,7 +166,7 @@ Choose one or more exported `.json` or `.zip` files. Imported chats keep their o
 
 ### When you go offline
 
-If your internet drops, cloud models disappear from the model list, and a chat that was using one switches to a model on your Mac. Your agent's cloud model choice isn't lost; it comes back when you're online again.
+If your internet drops, cloud models disappear from the model list, and a chat that was using one can switch to an available model on your Mac. Your agent's cloud model choice isn't lost; it comes back when you're online again. An agent with **Lock Model** cannot fall back to another model.
 
 ## Multiple windows
 
@@ -211,37 +220,30 @@ To choose which model writes summaries, go to **Settings → Models → Model De
 
 ## Chat settings
 
+Open **Settings** with `⌘,` or the gear. **Agents**, **Automations**, and **Inbox** are pinned at the top. Search the sidebar to jump to a page or control, even if you know it by an older name. **Workflows** and **Insights** have their own buttons in the main rail.
+
 **Settings → Chat** holds chat behavior:
 
 - **Commands:** your own slash commands (shortcuts you type after `/`)
 - **Transcript:** Smooth Streaming, Group Thinking & Tool Activity, Expand Thinking While Streaming
 - **Composer:** Check Spelling While Typing, Collapse Long Pastes, **⌘+N Starts a New Chat in the Current Window**
-- **Behavior:** Automatically Name Chats, Suggest Follow-Up Questions, Clipboard Monitoring, and **Set Up Osaurus**
+- **Behavior:** Automatically Name Chats, Suggest Follow-Up Questions, and Clipboard Monitoring
 - **Models:** links to **Core Model** and **Compaction Model**, which live in **Settings → Models → Model Defaults**
 - **Advanced:** a link to **Context Window Cap**, and a few rarely needed limits
 
 Two related settings live elsewhere. **Keep Mac Awake While Agents Run** is in **Settings → General → Power**. How long file copies are kept is **File History** in **Settings → Privacy & Security → Data & Storage**.
 
-How the app looks (System, Light, or Dark, and text size) is in **Settings → General → Appearance**. [Appearance →](/appearance)
+Themes, System/Light/Dark, and text size are in **Settings → General → Appearance**. [Appearance →](/appearance)
 
 Each agent's own instructions, model, and other settings live in **Settings → Agents**. [Agents →](/agents)
 
 ## Menu bar icon
 
-Osaurus has an icon in your Mac's menu bar. Click it to:
+The Osaurus icon in your Mac's menu bar shows a count when something needs your answer. Click it to:
 
-- See whether Osaurus is running (with **Retry** if it couldn't start)
-- **Ask AI** — open the chat window
-- Turn Wake Word listening on or off
-- Open **Settings**, the documentation, or quit
-
-Small dots on the icon show what's happening:
-
-| Dot | What it means |
-|---|---|
-| Green, blinking | A model is writing a reply |
-| Blue, pulsing | Wake Word is listening |
-| Red | Wake Word hit a problem |
+- Answer tool approvals and agent questions or open a waiting form. **Open Inbox** takes you to **Settings → Inbox**.
+- Read recent agent updates, and see the server state, loaded models, CPU, and memory.
+- Open **⋯** to **Open Osaurus**, **Copy Server URL**, open **Documentation**, or quit.
 
 ## Keyboard shortcuts {/* #complete-keyboard-shortcut-reference */}
 
@@ -249,7 +251,7 @@ Small dots on the icon show what's happening:
 
 | Shortcut | Action |
 |---|---|
-| `⌘;` | Open or hide the chat window (changeable) |
+| `⌥⌘;` | Show or hide Osaurus (`⌘;` on older setups; changeable) |
 | *(your choice)* | Transcription Mode (set in Voice settings) |
 | *(your choice)* | Wake Word phrase (set in Voice settings) |
 
@@ -260,10 +262,12 @@ Small dots on the icon show what's happening:
 | `⌘ N` | New Chat in the current window (when the Chat setting is on, which is the default) |
 | `⇧ ⌘ N` | New Window (`⌘ N` when that setting is off) |
 | `⌘ ,` | Settings |
-| `⌘ B` | Show or hide the sidebar |
-| `⇧ ⌘ .` | Next Agent |
-| `⇧ ⌘ V` | Turn Wake Word on or off |
+| `⌃⌘S` / `⌘B` | Show or hide the sidebar |
+| `⌃⌘I` | Show or hide the context panel when available |
+| `⌥⌘↓` / `⌥⌘↑` | Next / previous agent |
+| `⌃⌘V` | Toggle Voice Detection |
 | `⌘ =` / `⌘ -` / `⌘ 0` | Zoom In / Zoom Out / Actual Size |
+| `⌘ /` | Keyboard Shortcuts directory (also `/help` in chat) |
 | `⌘ ?` | Osaurus Help |
 
 ### In the chat window
@@ -275,6 +279,9 @@ Small dots on the icon show what's happening:
 | `⌃ Tab` / `⌃ ⇧ Tab` | Next / previous chat open in this window |
 | `⇧ ⌘ ]` / `⇧ ⌘ [` | Next / previous chat open in this window |
 | `⌘ F` | Find in this chat |
+| `⌥⌘F` | Search across chats |
+| `⌘ L` | Focus the message box |
+| `⌘ .` | Stop generating |
 | `⌘ W` | Close the current chat (the window stays open) |
 | `Return` | Send message |
 | `Shift + Return` | New line |
@@ -287,11 +294,11 @@ The usual Mac text shortcuts (`⌘ A`, `⌘ C`, `⌘ V`, `⌘ X`, `⌘ Z`, `⌘ 
 
 ### Change shortcuts
 
-You can change `⌘;` and the Transcription Mode shortcut in **Settings → General → Global Hotkey** and **Settings → Voice → Transcription**. Combine `⌘` Command, `⌥` Option, `⌃` Control, or `⇧` Shift with any letter, number, or function key.
+You can change the global chat shortcut in **Settings → General → Startup → Global Hotkey**, and the Transcription Mode shortcut in **Settings → Voice → Transcription**.
 
 ## Troubleshooting
 
-- **`⌘;` does nothing or opens something else.** Another app may use the same shortcut. Pick a different one in **Settings → General → Global Hotkey**.
+- **The global shortcut does nothing or opens something else.** Check the configured shortcut in **Settings → General → Startup → Global Hotkey**. If another app uses it, pick a different one.
 - **The first reply is slow.** A model on your Mac loads when you send your first message. Later replies are faster.
 - **A cloud model vanished from the list.** You're probably offline. See [When you go offline](#when-you-go-offline).
 - **The agent can't see my files.** Give the chat a [Working Folder](#working-folder).
@@ -339,7 +346,7 @@ Connectivity drives model availability automatically. An affected chat falls bac
 
 ### Window state
 
-`ChatWindowState.MainSurface` is `chat`, `workflows`, or `settings`; **Settings** (`⌘ ,`) and the rail gear both switch the same window to the Settings surface. The File Changes card is the window's context panel and only exists once the session has a recorded file change. Narrow windows (from 560 points) turn the sidebar into a drawer and close the context panel until the window widens.
+Home, Chat, Workflows, Insights, and Settings share the main window; Lessons opens separately. The File Changes card is the chat's context panel and only exists once the conversation has a recorded file change. Narrow windows turn the sidebar into a drawer and close the context panel until the window widens or you reopen it.
 
 ### Markdown rendering
 
@@ -358,4 +365,4 @@ Chat dictation uses FluidAudio on the Apple Neural Engine, entirely on-device. S
 - [Agents](/agents) — assistants for different jobs
 - [Projects](/projects) — group chats around shared instructions, documents, memory, and a folder
 - [Voice Input](/voice) — dictation, wake words, and typing into any app
-- [Appearance](/appearance) — Light, Dark, and text size
+- [Appearance](/appearance) — themes, appearance, and reading size

@@ -1,7 +1,7 @@
 ---
 title: Orchestrator
 sidebar_label: Orchestrator
-description: The Orchestrator is the assistant built into Osaurus. It answers what it can, and routes everything else — settings changes to the Configurator, new workflows to the Architect, and real work to your saved workflows, your agents, and four built-in helpers.
+description: The Orchestrator is the assistant built into Osaurus. It routes settings changes to the Configurator, new workflows to the Architect, and hands-on work to your saved workflows, your agents, and built-in helpers.
 ---
 
 # Orchestrator
@@ -36,7 +36,7 @@ If it isn't sure where a request should go, it asks you one question first.
 
 ### Built-in helpers {/* #built-in-helpers */}
 
-Four helpers come with Osaurus. Each does one kind of hands-on work, so the Orchestrator can get real work done before you've made any agents of your own.
+The built-in helpers each do one kind of hands-on work. Turn them on or off under **Settings → Agents → Orchestrator → Built-in Helpers**. A helper can be replaced in the roster by an allowed agent that covers the same job or has the same name.
 
 | Helper | What it does | Good to know |
 |---|---|---|
@@ -44,6 +44,7 @@ Four helpers come with Osaurus. Each does one kind of hands-on work, so the Orch
 | **Files** | Reads, searches, writes, and edits files in this chat's Working Folder | Pick a folder with **Folder** in the message box first. |
 | **Browser** | Opens websites, clicks, types, and reads pages, including sites you're signed in to | It asks before anything sensitive. |
 | **Code** | Writes and runs code in the [Sandbox](/glossary#sandbox), a sealed-off area on your Mac | Needs macOS 26 or later. It starts the Sandbox the first time it's used. |
+| **Computer** | Uses Mac apps through [Computer Use](/computer-use) | Off by default. Needs Accessibility permission and a Computer Use model. |
 
 Reading your Downloads folder or Notes is Keeper's job, not the Files helper's.
 
@@ -84,6 +85,8 @@ If you don't have the right agent yet, ask for one: *"Create a research agent an
 
 Each agent works in its own separate chat, with its own model, instructions, tools, and safety settings. See [Subagents](/subagents) for permissions, limits, and how Osaurus keeps local models from running out of memory.
 
+To review a hand-off first, turn on **Settings → Agents → Orchestrator → Review → Confirm Before Delegating** (off by default). In an open chat on this Mac, you can run the proposal, change the target or task, or choose **Don't Run**, which ends the turn. This review is separate from the target's permission check. It doesn't pause runs from the paired iPhone, API, channels, or background tasks. With **Save My Decisions** on, the request, proposal, and decision are stored locally; use **Saved Decisions** to inspect or delete them.
+
 ## Asking for things that run on their own
 
 Ask for something that should happen on a schedule, when a folder changes, or when a web service calls in, and the Configurator sets up an [automation](/automations). It picks what the automation runs in this order:
@@ -104,6 +107,8 @@ Automations never run the Orchestrator itself, so a web service can never change
 | **Identity** | **Orchestrator Name** (Osaurus by default), **Orchestrator Avatar** (your own picture or a dino), and **System Prompt**: extra personality or instructions added to its built-in ones. See [system prompt](/glossary#system-prompt). |
 | **Model & Generation** | **Model Readiness** for the chat's current model (with a suggestion when its [context window](/glossary#context-window) is small), then **Temperature** ([how creative it is](/glossary#temperature)) and **Max Output Tokens** (how long its replies can be). To change the model itself, use the model button in the chat. |
 | **Working Folder** | The folder delegated work lands in. See [above](#working-folder). |
+| **Built-in Helpers** | Turn Research, Files, Browser, Code, and Computer on or off and see why a helper isn't offered. |
+| **Review** | **Confirm Before Delegating**, **Save My Decisions**, and **Saved Decisions**. |
 | **Subagents** | **Allowed Subagents and Limits**, which opens **Settings → Agents → Delegation**. |
 | **Delegations** | Every job handed off, **Sent** or **Received** (jobs a teammate's Orchestrator asked one of your shared agents to do), with **Open Chat**. |
 | **Danger Zone** | **Restore Defaults** puts back its name, picture, and instructions. |
@@ -124,7 +129,7 @@ The Orchestrator keeps a short running note for each chat: what you're after, wh
 - **It keeps using an agent I don't want.** Remove that agent from **Allowed subagents** in **Settings → Agents → Delegation**.
 - **It didn't run my workflow.** Open the workflow on the **Workflows** page and turn on **Osaurus can run this for you** under **Who Can Start It**.
 - **The Code helper won't start.** It needs macOS 26 or later for the Sandbox.
-- **I can't reach it from another app or my phone.** The Orchestrator only works inside the Osaurus app. Share one of your own agents instead.
+- **I can't reach it from another app.** The Orchestrator isn't a public API or sharing target. For your own paired iPhone, use [Devices & Sync](/devices); for other callers, share one of your own agents.
 
 ---
 
@@ -143,7 +148,7 @@ The Orchestrator's tool surface is fixed:
 | `state` | Rewrite the chat's session state once per turn |
 | `clarify` | Ask at most one question per turn, only when the route is unclear |
 
-It never gets file tools (`file_read`, `file_search` included), shell, Sandbox, browser, computer use, media, Apple Apps tools, `prompt_working_folder`, or `spawn_agent`. Custom agents with delegation on still use `spawn_agent`; see [Subagents](/subagents).
+It never gets file tools (`file_read`, `file_search` included), shell, Sandbox, browser, computer use, media, Apple Apps tools, or `prompt_working_folder`. Custom agents with delegation on also use `run_workflow`, but only for their own allowed agents. See [Subagents](/subagents) for the call format and how to continue an agent session.
 
 The Configurator owns `osaurus_inspect`, `osaurus_help`, and `osaurus_config`. `osaurus_config` uses the same planner and applier as the CLI and [loopback](/glossary#loopback) HTTP API; the approval card shows the calculated change before anything is written, and completion claims are checked against the real apply result.
 
@@ -170,7 +175,7 @@ default_agent:
   name: Jarvis
 ```
 
-`name: null` restores "Osaurus". The declarative `new_chat_agent` field selects the agent for new chats (the older `active_agent` name is still accepted). The Configurator is configured under `configurator`, and delegation under `delegation`. The Working Folder is set in the app only.
+`name: null` restores "Osaurus". The declarative `new_chat_agent` field selects the agent for new chats (the older `active_agent` name is still accepted). The Configurator is configured under `configurator`; delegation includes `delegation.helpers`, `delegation.confirm_before_delegating`, and `delegation.save_decisions`. The Working Folder is set in the app only.
 
 ```bash
 osaurus config export > osaurus-config.yaml
@@ -186,7 +191,7 @@ Identity and the working folder are in `~/.osaurus/config/default-agent.json`, d
 
 ### Scope and security
 
-- **In-app only.** The agent run and dispatch HTTP endpoints reject the Orchestrator with `built_in_agent_not_exposable`, and automations can't target it. Only your saved custom agents are reachable over HTTP, plugins, or automations.
+- **Not externally shareable.** Other people and external HTTP callers can't target the Orchestrator, and automations can't run it. Your paired iPhone can use it through Devices & Sync. Local system integrations such as App Intents can dispatch to it.
 - **No hands-on tools.** File, shell, Sandbox, browser, computer-use, media, and Apple Apps tools are excluded by construction (`ToolRegistry.orchestratorExcludedToolNames`).
 
 ---

@@ -8,7 +8,7 @@ description: Download AI models that run on your PC's graphics card or processor
 
 A [local model](/glossary#local-model) runs on your PC: free, private, and it works offline. Osaurus for Windows runs GGUF models (the format LM Studio and Ollama use) through llama.cpp, on your graphics card or your processor. You can also connect cloud models with a sign-in or an API key. Local models are in **Settings → Models → Models**; cloud ones are in **Settings → Models → Providers**.
 
-The most important number for a local model is your graphics card's own memory (VRAM). Most models worth using need a 12 GB card; smaller cards and processors run smaller models, more slowly. Osaurus checks every model against your PC, so you know before downloading.
+Graphics memory (VRAM) is a major part of model fit. In 1.0.4, the catalog uses 12 GB as its recommendation floor, not as an installation requirement. A smaller model can run on a smaller card or the processor. Check the fit estimate for your PC before downloading.
 
 ## Get started
 
@@ -37,6 +37,8 @@ The first time you use a local model, Osaurus also downloads the llama.cpp engin
 - **Nemotron 3.5 Lightning 30B-A3B**, NVIDIA's mixture-of-experts model for everyday chat and writing.
 
 A card marked **Needs a newer engine** needs a newer llama.cpp than the one you have; see [The engine](#the-engine).
+
+**1.0.5 source:** The catalog's GPU recommendation floor is 4 GB. In the 4–12 GB class, it recommends Raptor 0.7 4B at a build that fits, which can run partly in system memory. Below the recommendation floor, you can still install models manually. Setup now makes its own [starter-model choice](/windows/quickstart#the-five-questions) instead of offering the catalog's larger recommendation.
 
 ## Any model from Hugging Face
 
@@ -68,15 +70,21 @@ A changed page says **Custom** instead of **Automatic**. **Back to best fit** le
 
 Your local models run on llama.cpp. The **Engine** group on the **On device** tab shows which version you have and where it runs ("CUDA on" your graphics card, for example).
 
-**Version** has three choices:
+**Version** in 1.0.4 has three choices:
 
 | Choice | What it does |
 |---|---|
 | **Tested by Osaurus** | The default. The build this Osaurus release was proven on; it moves when Osaurus updates |
 | **Latest stable** | Follows llama.cpp's newest stable release. Each new version is downloaded beside the one you're using, checked on this PC first, and takes over only when no model is answering. **Update automatically** downloads new versions without asking |
-| **My own build** | A `llama-server.exe` you choose, checked the same way |
+| **My own build** | A `llama-server.exe` you choose. It is not put through the full downloaded-build checks |
 
 When a new version is being checked, the card lists each check as it passes: the download matches its published checksum, it starts and reports the right version, and it sees your graphics card. A version that fails is **Held back**, and you stay on the one you had. If a model won't start on a new version, Osaurus loads it on the previous one and doesn't offer that version again. **Check for updates** on the card looks for a new version now. To return to the tested build after switching, open **More engine actions** (the **…** button) and choose **Go back to llama.cpp** and its version. The same menu has **Restart engine**, **Open engine folder**, and **Copy engine details**.
+
+### Newest build (1.0.5 source)
+
+**Newest build** opts into llama.cpp's latest compatible nightly with published checksums. Osaurus checks it on this PC before switching. **Latest stable** still follows only stable releases. Both channels check about once a day; **Update automatically** is off by default, and automatic downloads wait for an unmetered connection.
+
+If the engine doesn't recognize a model or its image projector, the chat notice opens **Settings → Models**. The engine card can offer **Use newest build**. Nothing downloads just because a model is unsupported. If no engine available to you can load it, pick a different model.
 
 The other settings in the group:
 
@@ -102,6 +110,10 @@ A provider is a service that runs models for you: ChatGPT, Grok, Claude, Gemini,
 
 **Osaurus Cloud** runs hosted models paid from your Osaurus account's credits, with no key to paste. It's added to your providers once you have an Osaurus account; add credit on the [Account](/windows/account) page.
 
+Windows uses the standard Osaurus Cloud route. It does not support [end-to-end encryption for Cloud model turns](/cloud-encryption); the [Privacy Filter](/windows/privacy-filter) is a separate setting.
+
+**1.0.5 source:** The ChatGPT provider can list GPT-6.2 if your account has access. On its provider page, use **Check for new models** to refresh the list without updating the app. Antigravity requires a Gemini API key in this source version; see [Coding plans](/windows/coding-plans).
+
 The provider marked **Default** is used when a model names no provider; **Set default** in a provider's **…** menu changes it. **Test all** checks that every provider is reachable.
 
 ## Use local models from other apps
@@ -113,7 +125,7 @@ Your downloaded models are available on Osaurus's local server, `http://127.0.0.
 - **A model is slow:** check its label. **GPU + RAM**, **GPU + RAM + SSD**, and **Too large** are slower by design; try a smaller version or close apps using your graphics card. A model's settings page shows what fits. `osaurus bench` measures the speed.
 - **The graphics card isn't used:** update its driver, then check **Accelerator**. Picking **NVIDIA CUDA** or **Vulkan** without that driver installed falls back to the processor.
 - **"This repository isn't available anonymously":** add a Hugging Face token (**Add a model → Hugging Face token…**).
-- **A catalog model says Needs a newer engine:** switch **Version** to **Latest stable**, or wait for an Osaurus update.
+- **A catalog model says Needs a newer engine:** try **Latest stable**. If no stable release supports it, use **Newest build** only if that option is present, or choose another model.
 - **A new llama.cpp version was held back or rolled back:** you're still on the version you had, and nothing changed. The card says which check failed; **Try again** reruns it.
 - **"Local engine crashed N times in the last minute":** try **Vulkan (any GPU)** or **CPU only** under **Accelerator**, restart Osaurus, and post the log from `%LOCALAPPDATA%\osaurus\logs` in the [community forum](https://community.osaurus.ai/tag/windows/2).
 

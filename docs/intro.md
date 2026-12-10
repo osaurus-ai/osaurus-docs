@@ -1,7 +1,7 @@
 ---
 title: Overview
 sidebar_label: Overview
-description: Osaurus is a free Mac app with a team of AI agents that remember you, do real work, and turn your repeat tasks into workflows you can schedule and share. Your data stays on your Mac. Open source.
+description: Osaurus is a free, open-source Mac app with AI agents, repeatable workflows, and Spaces for the results you want to keep in view. Run models locally or choose cloud inference.
 slug: /
 hide_title: true
 ---
@@ -31,13 +31,13 @@ hide_title: true
     Turn a task you do every day into one click. Run it on a schedule, and share it with anyone using a link.
   </JourneyCard>
   <JourneyCard to="/chat" title="Use Osaurus" icon="MessageSquare">
-    Open a chat from anywhere with ⌘;, hand jobs to your agents, and add memory, skills, voice, and image generation.
+    Open a chat from anywhere, hand jobs to your agents, and add memory, skills, voice, and image generation.
   </JourneyCard>
   <JourneyCard to="/devices" title="Your devices & team" icon="Users">
     Sync your chats to your iPhone and other Macs, and share agents and workflows with your team.
   </JourneyCard>
   <JourneyCard to="/security" title="Privacy & trust" icon="ShieldCheck">
-    Everything stays on your Mac unless you choose otherwise. See exactly what is stored, what leaves, and when.
+    See what is stored on your Mac, what goes to online services, and how encrypted cloud chats differ from standard cloud chats.
   </JourneyCard>
   <JourneyCard to="/architecture" title="Build with Osaurus" icon="Terminal">
     For developers: a local server that works with OpenAI, Anthropic, and Ollama apps, MCP in and out, a command-line tool, and plugins.
@@ -48,21 +48,21 @@ hide_title: true
 
 ## What is Osaurus?
 
-Osaurus is a free Mac app for using AI. You chat with Osaurus, and it hands jobs to a small team of AI assistants (called [agents](/glossary#agent)) that look after your calendar, mail, files and research. They remember what matters to you, and they can turn the things you do every day into [workflows](/glossary#workflow) that run with one click. Your chats, memories and settings stay on your Mac.
+Osaurus is a free Mac app for using AI. Ask for help with a task, like checking your calendar or getting ready for a meeting. Osaurus can hand the job to a team of AI assistants (called [agents](/glossary#agent)) that work with your calendar, mail, files and research. Turn repeat tasks into [workflows](/glossary#workflow), then put the results you want to see again on [Home or another Space](/spaces).
 
-You choose the AI "brain" (the [model](/glossary#model)) behind it all. It can be a [local model](/glossary#local-model) that runs on your Mac and works offline, Apple's built-in [Apple Intelligence](/glossary#apple-intelligence), or a more powerful [cloud model](/glossary#cloud-model) when you want one. Nothing leaves your Mac unless you pick a cloud model or turn on a feature that needs the internet.
+You choose the AI "brain" (the [model](/glossary#model)) behind it all. It can be a [local model](/glossary#local-model) that runs offline, Apple's built-in [Apple Intelligence](/glossary#apple-intelligence), or a [cloud model](/glossary#cloud-model). Chats, memories and settings are stored on your Mac; using online tools, cloud models or sharing features can also send data off it.
 
 Osaurus is open source, so anyone can check how it works. It's a native Mac app built for Apple's M-series chips.
 
-:::tip[Your data, your Mac]
-Your data is stored only on your Mac and is never sent anywhere unless you choose a cloud model or service. We can't read your conversations, and there are no backdoors. See [Security & Privacy](/security).
+:::tip[Choose how your chat runs]
+For local inference, the model request stays on your Mac. For an [encrypted Osaurus Cloud turn](/cloud-encryption), only the verified cloud enclave can open the model request; Osaurus Router and the provider cannot read the prompt or reply. Standard cloud turns, including turns that fall back to standard routing, do not have that guarantee. See [Security & Privacy](/security) for what other features can send.
 :::
 
 ## Get started
 
 1. **Install Osaurus.** Download it from [osaurus.ai](https://osaurus.ai/) and drag it into your Applications folder. See [Installation](/installation).
 2. **Choose how it runs.** The welcome window asks what matters most to you: privacy on your Mac, chatting right away, or an AI account you already have. See [Quick Start](/quickstart).
-3. **Meet your team.** Your first chat introduces the team. Pick one and try a task. After that, press `⌘;` from anywhere on your Mac to open a chat. See [Chat](/chat).
+3. **Start with a task.** Setup opens [Home](/spaces). Try **Start here** for a guided lesson, run a starter workflow from a widget, or click **Ask Osaurus** and describe a task. The default global chat shortcut is `⌥⌘;`; older installs may still use `⌘;`. See [Chat](/chat).
 
 ---
 
@@ -70,7 +70,7 @@ Your data is stored only on your Mac and is never sent anywhere unless you choos
 
 A [workflow](/workflows) is a task Osaurus remembers how to do. You describe it once, check that it works, and from then on it runs the same way every time, with one click or on a schedule.
 
-Osaurus comes with seven, ready to go. For example:
+Osaurus comes with starter workflows. For example:
 
 - **Morning Brief**: today's events, what's due, and the mail that needs a reply, on one page.
 - **Mail Triage**: your unread mail sorted into needs a reply, for your information, and can wait.
@@ -90,13 +90,14 @@ A short tour of what Osaurus offers once it's installed.
 
 - **A friendly first launch.** Choose how your AI runs: **Raptor 0.7**, a private model that runs on your Mac; [Osaurus Cloud](/glossary#osaurus-cloud), with nothing to download and free credit to start; or an AI account you already have, such as ChatGPT or Claude Code. The larger "full" installer comes with Raptor 0.7 already included.
 - **A team, ready on day one.** **Planner** looks after your Calendar and Reminders, **Courier** your Mail, **Keeper** your Downloads and Notes, and **Scout** searches the web. On a Mac set up for coding, **Builder** works in one project folder. Each asks before it sends, changes, or deletes anything. See [Agents](/agents).
-- **Osaurus, your starting point.** Every new chat starts with the [Orchestrator](/glossary#orchestrator), the assistant built into Osaurus. It answers questions, changes settings for you after you approve, runs your workflows, and hands bigger jobs to your team. Their results come back to the same chat. See [Orchestrator](/orchestrator).
-- **A chat window you can open anywhere.** Press `⌘;` to talk to your AI, and press it again to hide it. The window keeps your chats, your agents, your [projects](/glossary#project), your workflows, and Settings in one place. See [Chat](/chat).
+- **Osaurus, your starting point.** New chats default to the [Orchestrator](/glossary#orchestrator), the assistant built into Osaurus. It answers questions, changes settings for you after you approve, runs your workflows, and hands bigger jobs to your team. Their results come back to the same chat. See [Orchestrator](/orchestrator).
+- **A home for your results.** [Spaces](/spaces) are boards of workflow widgets. Home also shows what needs your attention and where to learn the next task.
+- **A chat window you can open anywhere.** Press `⌥⌘;` to open the window, and press it again to hide it. The rail connects Spaces, [Chat](/chat), Workflows, Lessons, Insights and Settings.
 - **Assistants for any job.** Make your own agents by describing what they should do. Save one as a template, and share it as a file or a page. See [Agents](/agents) and [Agent Templates](/agent-templates).
 - **Bring your own agent program.** Run an assistant on Claude Code or Pi instead of Osaurus's own loop, right from the chat's model picker. See [Runtimes](/harness-runtimes).
 - **Voice.** Dictate in chat, start a chat hands-free by saying a [wake word](/glossary#wake-word), or hold a shortcut key to dictate into any app. Your voice is turned into text on your Mac. See [Voice](/voice).
 - **Pictures and video.** Install a picture model to create and edit images fully offline, or choose a paid cloud service for images and video. See [Image & Video](/image-generation).
-- **Light or dark.** Follow your Mac, or pick Light or Dark, and make the text bigger or smaller. See [Appearance](/appearance).
+- **Make it yours.** Choose or create a theme, follow your Mac's appearance, and adjust text size or readability. See [Appearance](/appearance).
 
 ### Memory and your documents
 
@@ -163,8 +164,8 @@ Osaurus is the AI harness for macOS. It sits between you and any model — local
 
 ### Technical notes on the features above
 
-- **Onboarding:** the "AI account you already have" path signs in to ChatGPT, Grok or OpenRouter, uses Claude Code, or takes an API key or any OpenAI-compatible endpoint. The starter team and the seven default workflows are created on fresh installs only.
-- **The Orchestrator** routes work: it has no file tools, hands settings to the Configurator and workflow building to the Architect, runs workflows marked **Osaurus can run this for you** with `run_workflow`, and uses four built-in helpers (Research, Files, Browser, Code).
+- **Onboarding:** the "AI account you already have" path signs in to ChatGPT, Grok or OpenRouter, uses Claude Code, or takes an API key or any OpenAI-compatible endpoint. Fresh installs get the starter team and workflows; eligible Classic upgrades can add them from the upgrade screen. Builder and Repo Digest are added on Macs set up for development.
+- **The Orchestrator** routes work: it has no file tools, hands settings to the Configurator and workflow building to the Architect, and runs workflows marked **Osaurus can run this for you** with `run_workflow`. It can also delegate to the built-in [helpers](/glossary#helpers), including **Computer** if you enable it.
 - **Workflows:** a fixed graph of steps with a typed input and output, built and tested with the Architect, stored as versioned templates, and published to store.osaurus.ai signed with your Osaurus ID.
 - **Sandbox:** one Linux container per agent on macOS 26+ (a Seatbelt-confined runner on macOS 15). Workflows that run shell or Python get their own sandbox environment.
 - **Subagents:** same-model local work runs side by side; different local models take turns, so two large models never fight for memory.

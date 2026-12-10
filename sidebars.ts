@@ -19,6 +19,7 @@ const sidebars: SidebarsConfig = {
       items: [
         { type: "doc", id: "installation", label: "Installation" },
         { type: "doc", id: "quickstart", label: "Quick Start" },
+        { type: "doc", id: "spaces", label: "Spaces & Widgets" },
         { type: "doc", id: "upgrading", label: "Upgrading from Classic" },
       ],
     },
@@ -93,6 +94,7 @@ const sidebars: SidebarsConfig = {
       collapsed: true,
       items: [
         { type: "doc", id: "security", label: "Security & Privacy" },
+        { type: "doc", id: "cloud-encryption", label: "Cloud Encryption" },
         { type: "doc", id: "vault", label: "Vault" },
         { type: "doc", id: "privacy-filter", label: "Privacy Filter" },
         { type: "doc", id: "telemetry", label: "Telemetry" },

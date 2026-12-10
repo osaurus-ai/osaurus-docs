@@ -14,7 +14,7 @@ Osaurus can route its app-managed outbound network traffic through one global pr
 
 The global proxy covers:
 
-- Remote provider requests (OpenAI, Anthropic, and other [remote providers](/remote-providers)), including streamed OpenAI-compatible text-to-speech
+- Remote provider requests (OpenAI, Anthropic, and other [remote providers](/remote-providers)), including streamed OpenAI-compatible text-to-speech and [hosted image jobs](/image-generation#cloud-images-and-videos) sent to Gemini or Venice
 - HTTP/SSE [remote MCP provider](/remote-mcp-providers) discovery and auth probes
 - Model downloads and Hugging Face lookups, including Rampart and privacy-filter model bundles
 - Slack, Discord, and Telegram API requests, plus custom JSON Agent Channel HTTP requests
@@ -23,6 +23,8 @@ The global proxy covers:
 - Sandbox provisioning
 
 Local loopback health checks deliberately stay direct — a proxy setting never affects how Osaurus talks to itself. iMessage channel traffic is local to Messages.app and its helper, so it has no remote HTTP session to proxy. Per-provider proxy selection is not supported; the setting is global by design.
+
+Sandbox provisioning uses the app's proxy. Network access for code **inside** the sandbox is governed separately by the [sandbox network policy](/sandbox#network-policy). Browser Use runs in WebKit, and [Nearby Macs](/models#nearby-macs) transfers model files on the local network; neither uses the app's shared HTTP session.
 
 ### CLI coverage
 
@@ -76,3 +78,4 @@ The value persists as `globalProxyURL` in `server.json` (see [Configuration](/co
 - [Remote Providers](/remote-providers) — the largest traffic family the proxy covers
 - [Remote MCP Providers](/remote-mcp-providers) — proxied discovery and auth probes
 - [Security & Privacy](/security) — Osaurus's broader network posture
+- [Cloud Encryption](/cloud-encryption) — end-to-end protection for eligible cloud chats, separate from proxying and TLS

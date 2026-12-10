@@ -88,6 +88,8 @@ The Orchestrator is Osaurus's built-in agent, the one a new window opens on, sho
 
 To let the Files helper work on your files, attach a folder with the **+** button in the message box. A build, tests, or any command in that folder goes to one of your agents that can run commands there; if none can, Osaurus tells you and offers to set one up.
 
+**1.0.5 source:** If a helper asks for approval, its approval card stays inside that helper's card. Work that was waiting when the chat turn ended can resume the same chat when a result arrives.
+
 ### Orchestrator settings
 
 **Settings → Agents → Orchestrator** opens the Orchestrator in the same editor as your agents, with only what it has:
@@ -151,6 +153,8 @@ A template is an agent as a file (`.osaurustemplate`) that you can share and mak
 - **Import file…**, drop a file on the page, or open one from File Explorer. Osaurus shows what it contains before importing. Importing a newer version of one you have offers to replace yours or keep both.
 - The **Orchestrator** switch on a template lets the Orchestrator make agents from it.
 
+**1.0.5 source:** Agent templates do not transfer the sender's approval settings. The receiving agent follows the approvals configured on its own PC.
+
 ## Share an agent
 
 **Share…** creates an invite link that lets one person add the agent to their Osaurus; it keeps running on your PC. Choose **Expires after** (1, 7, or 30 days), click **Create invite link**, then **Copy link**. If the agent isn't reachable from outside yet, click **Publish on the relay** first. **Links you have made** lists your links; **Revoke** stops one.
@@ -175,7 +179,7 @@ To share an agent with your team, use the workspace's **Share an agent**. See [W
 
 ## Under the hood
 
-- The Orchestrator's id is `default`. Its tools are for routing: `configurator_handoff`, `architect_handoff`, `run_workflow` (which runs workflows, the four helpers, and a wrapper for each of your agents), `status`, `state`, and `clarify`, plus `memory_remember`, `memory_forget`, and `memory_search`, and on a voice call `delegate_task` and `end_call`. On Claude Code or another model that runs its own tool loop, it holds the Configurator's settings tools itself instead of handing off.
+- The Orchestrator's id is `default`. Its routing tools include `configurator_handoff`, `architect_handoff`, `run_workflow`, `status`, and `clarify`. `run_workflow` can run workflows, the four helpers, and a workflow wrapper for each of your agents. In the 1.0.5 source, a wrapper works in the calling chat's folder, and the app tracks the session itself instead of offering a `state` tool.
 - The Configurator changes settings only through `osaurus_config` (a small YAML document, applied after you approve its plan) and installs pasted setup through `osaurus_import`. Both always ask, and neither accepts a remembered approval.
 - A New agent chat runs the Configurator with `agent_draft` and read-only tools only; **Create agent** is the only thing that makes the agent.
 - History is kept by the server for the declarative setup (`/admin/config/history`). App-only settings, such as Appearance, aren't in it.

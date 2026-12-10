@@ -27,6 +27,7 @@ Osaurus is built with **native Swift**—not Python, not Electron, not wrapped w
 
 - **macOS 15.5+** on Apple Silicon (M1 or newer)
 - **Xcode 26+** with Command Line Tools — the packages use Swift tools 6.2, and CI builds with Xcode 26.4.1
+- **Metal Toolchain** — install it with `xcodebuild -downloadComponent MetalToolchain`
 - **Git** and **[Git LFS](https://git-lfs.com)** — the OsaurusSync libraries and the sandbox init image are stored in LFS, so a clone without it won't build
 
 ### Clone and Build
@@ -52,7 +53,7 @@ open osaurus.xcworkspace
 # Press ⌘R or Product → Run
 ```
 
-On first launch, pick a model in the welcome window (or in **Settings → Models → Local Models**) to generate text locally. For the fast unit-test loop, run `make test`; `make help` lists the other targets.
+Follow [Quick Start](/quickstart) on first launch, or download a local model from **Settings → Models → Local Models**. For the fast unit-test loop, run `make test`; `make help` lists the other targets.
 
 ### Git hooks (lefthook)
 

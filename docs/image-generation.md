@@ -6,7 +6,7 @@ description: Create and edit pictures, and make short videos, on your Mac for fr
 
 # Image & Video
 
-Osaurus can make pictures from a short description, edit pictures you already have, and sharpen small pictures into bigger ones. You can do it entirely on your Mac, offline and free, with an image [model](/glossary#model) you download. If you want short videos, or a hosted image service, you can pick a paid cloud option instead. Osaurus always shows you the price and privacy terms first. For on-device images you need an [Apple Silicon](/glossary#apple-silicon) Mac with room for a model of several GB.
+Osaurus can make pictures from a short description, edit pictures you already have, and sharpen small pictures into bigger ones. You can do it entirely on your Mac, offline and free, with an image [model](/glossary#model) you download. You can also make short videos or select a paid hosted model. For on-device images you need an [Apple Silicon](/glossary#apple-silicon) Mac with room for a model of several GB.
 
 ## Get started
 
@@ -19,7 +19,7 @@ You'll see progress as the picture is made: the current step, time left, and tim
 
 ## Choosing a model
 
-The **Image** tab in **Local Models** shows each model's download size and a link to its page on [Hugging Face](/glossary#hugging-face), the site where models are published.
+The **Image** tab in **Local Models** shows one row per model. Open **Versions** in the details to choose among builds when available, such as **Best quality**, **Balanced**, or **Smallest download**. The details show download sizes and links to [Hugging Face](/glossary#hugging-face).
 
 | Model | Good at |
 |---|---|
@@ -34,9 +34,9 @@ The **Image** tab in **Local Models** shows each model's download size and a lin
 
 You aren't limited to this list. The catalog also pulls in new models as they're published, including Wan 2.1 video models you can run on your Mac. **Add Model** at the top of **Local Models** lets you add another compatible model from Hugging Face by pasting its name.
 
-To choose which model Osaurus uses by default for new pictures, edits, and videos, open **Settings → Models → Model Defaults → Images & Video**.
+To choose which model Osaurus uses by default for new pictures, edits, and videos, open **Settings → Model Defaults → Images & Video**.
 
-Image models are large and use a lot of memory while they work. Osaurus loads the model for each job and unloads it afterward, so it doesn't keep using your Mac's memory between pictures.
+Image models are large and use a lot of memory while they work. Osaurus loads them on demand, then unloads them after the job unless you turn on **Keep Image Model Loaded**.
 
 ## Making pictures in chat
 
@@ -91,14 +91,24 @@ If your chat runs on a [local model](/glossary#local-model), Osaurus makes room 
 
 ## Cloud images and videos
 
-Cloud options run on another company's servers, so your description leaves your Mac and you pay per use. They come from two places: **Venice**, if you've added it as a [provider](/glossary#provider), or **Osaurus Cloud**, which is paid for with [credits](/glossary#credits).
+Cloud options run on remote servers. Your description and any reference images leave your Mac. **Google (Gemini)** and **Venice** use your connected [provider](/glossary#provider) account; **Osaurus Cloud** media is paid for with [credits](/glossary#credits). Hosted media is separate from [Cloud Encryption](/cloud-encryption) for chat, even if your chat model has an **Encrypted** badge.
 
 - **Videos are mostly cloud.** Osaurus can make short videos from a description, or bring a still picture to life. To make videos on your Mac instead, download a Wan 2.1 video model from **Local Models → Image** (see [Under the hood](#local-video)). Local videos have no sound.
-- **You see the cost first.** Before anything is sent, Osaurus shows an [approval](/glossary#approval) card with the service, its privacy terms, and the estimated price.
+- **Hosted image jobs ask first.** Osaurus shows an [approval](/glossary#approval) card with the provider and an estimate before dispatch. Cloud video gets a quote; whether you see an approval card depends on your video job permission.
 - **Nothing switches to the cloud on its own.** If you asked for a local model, the job stays on your Mac. Cloud is only used when you choose it.
 - **Videos keep going if you close the window.** A video job carries on even if you quit and reopen Osaurus. When it's done, Osaurus saves a copy with your other generated files right away, because the cloud copy is only kept briefly.
 
-You can see recent video jobs, and choose whether video jobs ask first, in **Settings → Images & Video**. The default video models are in **Settings → Models → Model Defaults → Images & Video** (**Text-to-Video Model** and **Image-to-Video Model**).
+You can see recent video jobs, and choose whether video jobs ask first, in **Settings → Images & Video**. The default video models are in **Settings → Model Defaults → Images & Video** (**Text-to-Video Model** and **Image-to-Video Model**).
+
+### Gemini Nano Banana 3
+
+Connect **Google (Gemini)** in [Settings → Providers](/remote-providers#google-gemini) with a Gemini API key. When the connection discovers Nano Banana 3, choose it with the image models in chat. You can also select it in **Model Defaults**, an image workflow step, or for an agent's **Image** ability. It isn't listed again as a regular chat model.
+
+- **Generate** makes or edits an image, with up to 14 reference images. **Aspect Ratio** includes tall and wide presets, and **Resolution** goes from 1K to 8K.
+- **Background → Transparent** requests a transparent PNG. **Thinking** offers Minimal, Medium, and High. The image composer's **Format** offers PNG or JPEG when the mode allows it.
+- **Upscale** requires an attached image and targets 2K, 4K, or 8K. **Layered SVG** returns an editable SVG with a PNG preview. Options that don't apply to the selected mode are hidden.
+
+Nano Banana 3 bills through Google. Higher resolutions can cost more; use the estimate for the selected job.
 
 ## Troubleshooting
 
@@ -121,7 +131,7 @@ You can review every image job in [Insights](/glossary#insights), under the **Au
 Image settings live in three places:
 
 - **Settings → Local Models → Image** is the catalog: download, **Generate**, **Edit**, **Upscale**, re-download, and delete.
-- **Settings → Models → Model Defaults → Images & Video** holds the **Image Generation Model**, **Edit Model**, **Text-to-Video Model**, **Image-to-Video Model**, and the **Image Model Load Policy**.
+- **Settings → Model Defaults → Images & Video** holds the **Image Generation Model**, **Edit Model**, **Text-to-Video Model**, **Image-to-Video Model**, and **Keep Image Model Loaded**.
 - **Settings → Images & Video** holds the **Image Jobs** and **Video Jobs** permissions and the recent video jobs.
 
 The catalog merges a curated set with a live listing of image and Wan 2.1 video bundles from the OsaurusAI Hugging Face org. **Add Model** stages any compatible (mflux-format) repo by its `org/repo` ID; pasting an image repo into the Local Models search also routes it here, never into the language-model list. Each installed model reports its capabilities (`generations`, `edits`, `upscale`), which the UI and API honor.
@@ -136,11 +146,11 @@ Cloud choices come from the connected provider or Router media catalog. Each ent
 
 ### The `image` and `video` tools
 
-Agents use the built-in `image` tool to generate a picture (up to 4 per call), or edit one with a local edit model by passing source image paths. Generated media renders automatically in the conversation, with a selector for batch results. Delegated jobs carry explicit size, steps, seed, sampler settings, adapters, and ordered reference paths through unchanged, and edits are validated before handoff to the image worker.
+Agents use the built-in `image` tool to generate a picture (up to 4 per call), or edit one with a compatible model by passing source image paths. Generated media renders automatically in the conversation, with a selector for batch results. Delegated jobs carry explicit size, steps, seed, sampler settings, adapters, and ordered reference paths through unchanged, and edits are validated before handoff to the image worker.
 
 When the chat runs on a local model, the shared **Swap Local Models for Subagents** setting decides what happens. On (the default), Osaurus unloads the chat model, runs the image job, then reloads the chat model and continues. Off keeps the chat model loaded through the job. The **Image model load policy** only controls cleanup of the image model afterward.
 
-For a cloud target, the request includes an explicit backend (`remote_provider` for a configured Venice provider, or `osaurus_cloud`) and model. Osaurus validates the target's advertised constraints and always shows a billable approval prompt with backend, privacy, and estimated price before a remote image dispatch. There's no silent cloud fallback.
+For a cloud target, the request includes an explicit backend (`remote_provider` for a configured Gemini or Venice provider, or `osaurus_cloud`) and model. Osaurus validates the target's advertised constraints and asks for spend consent before dispatching a remote image from chat. Nano Banana 3 uses Gemini's native `generateContent` endpoint, not an OpenAI image endpoint on Google's side. There's no silent cloud fallback.
 
 For a cloud video, catalog entries advertise text-to-video or image-to-video, plus valid durations, aspect ratios, resolutions, and audio support. Before starting a job, Osaurus gets a short-lived quote. **Ask** permission shows the quote for approval; **Always Allow** can proceed after quoting; **Deny** blocks the job. The request is bound to the quote and an idempotency key, so an expired or increased quote is rejected instead of silently charging a different amount.
 
@@ -211,7 +221,7 @@ Remote targets may advertise `aspect_ratio`, `resolution`, `quality`, or other m
 - **Output counts.** The `image` tool produces up to 4 images per call; remote HTTP generation accepts `n` from 1–4.
 - **Local stays local.** Cloud media is an explicit target with spend consent, never an automatic fallback for a missing local model.
 - **Video is mostly hosted.** Local video needs a Wan 2.1 bundle from **Local Models → Image**; it doesn't generate audio. Cloud output is transient, so Osaurus persists the artifact promptly after completion.
-- **Agent image-to-video is provisional.** The `video` tool exposes `source_path`, but its quote phase does not consistently classify that source as image-to-video. Use the quoted HTTP flow for image-to-video until this is fixed.
+- **Image-to-video needs a source image.** For an agent job, `video` uses `source_path` to select an image-to-video model. The same source is used for the quote and generation.
 
 ---
 

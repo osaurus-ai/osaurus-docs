@@ -14,7 +14,7 @@ You don't need to set anything up to start. Every agent you create can already b
 
 ## Two ways work gets handed off
 
-- **The Orchestrator** doesn't do hands-on work itself. It passes each job to the right place: one of your agents, one of the four built-in [helpers](/glossary#helpers) (**Research**, **Files**, **Browser** and **Code**), or a saved [workflow](/workflows) marked **Osaurus can run this for you**. Questions and changes about Osaurus itself go to the [Configurator](/glossary#configurator), and new multi-step jobs go to the [Architect](/glossary#architect), which builds a small workflow on the spot. See [Orchestrator](/orchestrator).
+- **The Orchestrator** doesn't do hands-on work itself. It passes each job to one of your agents, a built-in [helper](/glossary#helpers) (**Research**, **Files**, **Browser**, **Code**, or **Computer** if enabled), or a saved [workflow](/workflows) marked **Osaurus can run this for you**. Questions and changes about Osaurus itself go to the [Configurator](/glossary#configurator), and new multi-step jobs go to the [Architect](/glossary#architect), which builds a small workflow on the spot. See [Orchestrator](/orchestrator).
 - **Agents you create** can hand work to other agents too, once you turn on **Delegate to subagents** for them. They can send several jobs at once and follow up with the same specialist.
 
 ## Get started
@@ -47,9 +47,8 @@ Ways an agent you created can hand off work:
 | You ask for | What happens |
 |---|---|
 | **One job** | One specialist works on it; the answer comes back in the same reply. |
-| **Several jobs at once** | They run together as one batch, after **one** approval. Answers come back in the order they were asked. |
+| **Several jobs at once** | They can run in parallel. Each hand-off set to **Ask** has its own approval card; runs wait for a slot if a concurrency limit is reached. |
 | **A follow-up** | The same specialist picks up where it left off. |
-| **A background job** | The agent keeps going right away; the answer arrives later as a new message. |
 
 If you find yourself handing off the same jobs in the same order again and again, save the whole thing as a [workflow](/workflows). It then runs the same way every time.
 
@@ -67,7 +66,7 @@ The same system powers several abilities on agents you create:
 - **Browser Use** — use its own private web browser. See [Browser Use](/browser-use).
 - **AppleScript** — automate Mac apps with scripts.
 
-Turn these on in an agent's **Abilities → Subagents**; they're off until you do. The Orchestrator doesn't have these switches. To use them from Osaurus, add an agent that has them to **Allowed subagents** in **Settings → Agents → Delegation**, and the Orchestrator hands that work over.
+Turn these on in an agent's **Abilities → Subagents**. To use them from Osaurus, add an agent that has them to **Allowed subagents** in **Settings → Agents → Delegation**. The Orchestrator can also route browsing and app work to its own Browser and Computer helpers when enabled.
 
 ## Settings
 
@@ -76,10 +75,10 @@ The Orchestrator's settings are in **Settings → Agents → Delegation**. Each 
 | Setting | What it controls |
 |---|---|
 | **Allowed subagents** | Which agents this one may hand work to, including teammates' shared agents. Deleting an agent removes it from every list. |
-| **Permission** | Whether to **Ask**, **Deny**, or **Always Allow** before using one of your agents. The default is **Always Allow**; each agent still asks before anything sensitive. With **Ask**, you approve once per batch. |
+| **Permission** | Whether to **Ask**, **Deny**, or **Always Allow** before using one of your agents. The default is **Always Allow**; the specialist still follows its own tool permissions. |
 | **Permission for shared (workspace) agents** | The same choice for teammates' agents. The default is **Ask**. |
 | **Limits** | How much one specialist may do: **Max output tokens per subagent** (how long its answer can be; default 8192 [tokens](/glossary#token)), **Max turns per subagent** (how many steps it can take; default 24), **Time limit per subagent (seconds)** (default 900, which is 15 minutes), **Max local subagents at once**, and **Max remote subagents at once** (default 8). |
-| **Advanced** | **Agent-target model override** runs every specialist on one model. Leave it on **Use each agent's model** unless you need this. |
+| **Advanced** | **Agent-target model override** substitutes a model for your local agents when this agent hands them work, unless the target has **Lock Model** on. It doesn't change the model on a teammate's Mac. Leave it on **Use each agent's model** to use each target's own setting. |
 
 **Max local subagents at once** is how many specialists running on models on your Mac may work at the same time. It shares one value with **Settings → Server → Concurrency & Batching → Concurrent Sessions**; changing either one changes the other. Concurrent Sessions starts out automatic: Osaurus picks a value that suits your Mac's memory. It's a maximum, and Osaurus may run fewer at once if memory is tight.
 
@@ -122,37 +121,40 @@ If a specialist won't fit, Osaurus says so **before** unloading anything, so you
 
 ### How the Orchestrator delegates
 
-The Orchestrator has no `spawn_agent` tool. It hands tool work to `run_workflow`: each agent on its **Allowed subagents** list, and each built-in helper (Research, Files, Browser, Code), runs as a one-step workflow that takes the user's message as its task. Saved workflows are offered to `run_workflow` only when marked **Osaurus can run this for you**. Osaurus questions and setting changes go to `configurator_handoff`; new multi-step work goes to `architect_handoff`. See [Orchestrator](/orchestrator).
+The Orchestrator hands work to `run_workflow`: each agent on its **Allowed subagents** list and each offered built-in helper runs as a one-step workflow. Saved workflows marked **Osaurus can run this for you** use the same tool but take their own workflow inputs. Osaurus questions and setting changes go to `configurator_handoff`; new multi-step work goes to `architect_handoff`. See [Orchestrator](/orchestrator).
 
 The Orchestrator's delegation settings are stored in `~/.osaurus/config/agent-delegation.json` and can be set declaratively with `delegation` (for example `delegation.spawnable_agents`, which **replaces** the whole list). An agent created with `orchestrator_spawnable: false` doesn't join the list. Removing a teammate's shared agent leaves a tombstone so it doesn't rejoin when re-shared.
 
-### `spawn_agent`
+<span id="spawn_agent" />
 
-`spawn_agent(input, agent)` is the delegation tool for agents you create with **Delegate to subagents** on. The worker runs as a real chat session of the target agent — its system prompt, model, tools, and Working Folder — and returns a compact summary plus a `session_id`.
+### `run_workflow` {/* #spawn-agent */}
 
-| Pattern | How it works |
-|---|---|
-| **One task** | One `spawn_agent` call; the result comes back into the turn |
-| **A wave** | Several `spawn_agent` calls in one message run as one wave: **one approval**, shared limits, results in call order. Calls beyond the limit are refused with a retryable result and sent in the next message. |
-| **Follow up** | `continue: <session_id>` sends the next message to that same worker. A worker that needs something from you ends with `NEEDS INPUT:`; answer it the same way. |
-| **Background** | `background: true` returns immediately; the result arrives later as a follow-up message. Background workers don't count toward the wave, and stopping the launching turn stops them too. |
+Custom agents with **Delegate to subagents** on also use `run_workflow`, but only for agents on their own allowed list. They don't get built-in helpers; their installed workflows still use `workflow_<slug>` tools.
 
-Workers get their agent's full tool surface, except they can't spawn further agents or call `clarify` directly. There's no separate tool-call cap — the turn, token, and time limits bound a run. The worker's inner steps never enter the parent transcript; deliverables are listed in `artifact_paths`. Files shared with `share_artifact` are adopted into the parent session and render as ordinary artifact cards. Results from teammates' shared agents come back as a digest plus small shared files (a few MB in total).
+```json
+{"workflow": "Scout", "input": {"task": "Find three independent reviews of this laptop and summarize the findings."}}
+```
+
+Use the agent's name as `workflow` (`Name@Workspace` for a teammate's agent). `input.task` is a complete, standalone request; the specialist can't see the parent chat. For a follow-up, include `input.continue` with the `session_id` returned by that same agent. Built-in helpers take `task` only and don't retain a session. **Code Mode** comes from the target agent's settings; the old `mode` input is ignored.
+
+The call waits for the one-step workflow. Its result has a `run_id` and `status`; the `output` includes `text`, `needs_input`, and, for an agent, `session_id` and `model` (if known). If a specialist needs your input, reply in the main chat so the launcher can continue that session. The worker can't delegate again or call `clarify` directly. Turn, token, and time limits bound the run. The worker's steps don't enter the parent transcript; files shared with `share_artifact` can show up as artifact cards in the parent chat. A teammate's result includes only small shared files.
+
+In 1.0.20, `spawn_agent` is no longer callable. Old chat cards still display, but there is no background hand-off or one-card approval for a wave. In a saved workflow, replace a `spawn_agent` tool step with an `agent` step that names the target.
 
 Media and automation capabilities use the same machinery: `image`, `video`, `computer_use`, `browser_use`, and an AppleScript subagent.
 
 ### Concurrency
 
 - **Max local subagents at once** and the Server's **Concurrent Sessions** are the same setting (range 1–32). In Automatic mode, the value mirrors the resolved Memory Safety profile and isn't stored as an explicit override; the stored fallback is 3.
-- It's the BatchEngine ceiling for same-model local waves; RAM admission checks and current engine occupancy can run a smaller wave.
+- It's the BatchEngine ceiling for same-model local runs; RAM admission checks and current engine occupancy may allow fewer at once.
 - With **Continuous Batching** off, each local model runs one job at a time even if Concurrent Sessions is higher.
 - **Max remote subagents at once** covers cloud, provider, and shared workspace subagents (range 1–32, default 8).
 
 ### Model residency
 
-- **Check Memory Before Delegating** checks available memory and each worker's working-memory cost before anything loads, and splits or refuses a wave when needed. The estimate counts every production compute weight a model loads, and the RAM gauge uses the same capacity accounting.
+- **Check Memory Before Delegating** checks available memory and each worker's working-memory cost before anything loads. Runs may wait for capacity or be refused if they won't fit. The estimate counts every production compute weight a model loads, and the RAM gauge uses the same capacity accounting.
 - A memory check refuses before evicting anything: if a worker won't fit, the parent's model stays loaded and the agent reports the shortfall.
-- Workers on different local models run in sequence so loads never race; cloud workers overlap freely.
+- Workers on different local models run in sequence so loads never race; cloud workers can overlap within the remote limit.
 - The same swap setting governs local image jobs and context compaction that use a different local model.
 
 ---

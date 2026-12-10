@@ -26,7 +26,7 @@ The type lives at `Packages/OsaurusCore/Tools/ToolEnvelope.swift` in the osaurus
 | Field | Description |
 |---|---|
 | `ok` | Always `true` |
-| `tool` | Optional — the tool name. Populated automatically by the helpers. |
+| `tool` | Optional — the tool name. Set when the caller passes `tool:` to the helper. |
 | `result` | The tool's payload. Object, array, string, number, bool, or null. |
 | `warnings` | Optional list of non-fatal notes the model should read |
 
@@ -61,8 +61,10 @@ which is sugar for `result: { "text": "..." }`. The chat UI's tool-call card det
 | `message` | Human- and model-readable explanation |
 | `field` | Optional — offending argument name when `kind` is `invalid_args` |
 | `expected` | Optional — what the argument should look like (example form) |
-| `tool` | Optional — populated automatically |
-| `retryable` | Whether a retry might succeed. Defaulted by `kind`. |
+| `tool` | Optional — set when the caller passes `tool:` |
+| `retryable` | Whether a retry might succeed. Defaults by `kind` unless explicitly set. |
+
+The optional `metadata:` argument adds top-level fields without overwriting reserved fields.
 
 ### Kinds
 
@@ -75,6 +77,7 @@ which is sugar for `result: { "text": "..." }`. The chat UI's tool-call card det
 | `execution_error` | tool ran but failed (process exited non-zero, file missing…) | `true` |
 | `unavailable` | tool exists but can't run right now (sandbox booting, etc.) | `true` |
 | `tool_not_found` | model called a tool the registry doesn't have | `false` |
+| `permission_denied` | a required macOS privacy permission was not granted | `false` |
 
 ## Detection
 
@@ -114,11 +117,11 @@ The sandbox tool helpers (in `BuiltinSandboxTools.swift`) add `requirePath(_:hom
 
 ### Thrown errors
 
-Tool bodies that throw (folder tools, for historical reasons) have the exception mapped to the envelope at the catch site via `ToolEnvelope.fromError(_:tool:)`. That helper understands `FolderToolError`, `ToolRegistry` permission `NSError` codes, and any other `Error` (falls through to `execution_error`).
+Tool bodies that throw have the exception mapped to the envelope at the catch site via `ToolEnvelope.fromError(_:tool:)`. That helper handles folder errors, MCP provider errors, sandbox errors, and ToolRegistry permission errors. MCP timeouts aren't retryable because the server may still be running the call. Sandbox idle timeouts are retryable. Other errors fall through to `execution_error`.
 
 ### Schema
 
-Add `"additionalProperties": false` to every new tool's top-level schema. `SchemaValidator` enforces it at `ToolRegistry.execute` time and emits `invalid_args` with `field: <unknown>` for the model.
+Add `"additionalProperties": false` to every new tool's top-level schema. `SchemaValidator` enforces it at `ToolRegistry.execute` time. Schema-preflight failures are `invalid_args` with `retryable: false`; resending the same arguments would fail again.
 
 Scalar types are intentionally lenient: `integer`, `number`, and `boolean` properties accept native JSON values *and* string-encoded equivalents (`"15"`, `"3.14"`, `"true"`/`"yes"`/`"1"`). `array` properties additionally accept a string that JSON-decodes to an array (`"[\"a\",\"b\"]"`). This matches the tool-side `ArgumentCoercion` helpers so local models that emit slightly off types don't bounce on the preflight when the body would coerce anyway. `string`, `object`, and `enum` checks remain strict, and `array` still rejects bare non-array strings so the model gets a clear signal.
 
@@ -133,6 +136,8 @@ A tool can repair known malformed argument shapes before validation by implement
 ### Property order on the provider wire
 
 Osaurus encodes request bodies with sorted keys for prompt-cache determinism, which alphabetizes each tool's `properties`. Constrained decoders (JSON-schema grammars, and xAI's grok models in practice) can only reach optional properties in declared order — once the model emits a later key, earlier ones are gone. A tool that cares declares `parameterOrder` (for example `["path", "content", "mode", "dry_run"]` on `file_write`); `ToolRegistry` records it and the encoded body is rewritten just before send so that tool's `properties` follow the authored order while everything else stays sorted. The rewrite is deterministic, so the cache contract still holds. Put the key the model writes first, first.
+
+Local vMLX chat templates follow the declared order too. Osaurus passes it through the tokenizer spec as `_vmlx_tool_property_order`, which the template bridge applies and strips before rendering.
 
 Don't enumerate per-variant keys on a polymorphic array item. `file_edit.operations.items` is a free-form object whose keys are documented in the `operations` description; each document editor validates its own keys with entry-numbered errors instead.
 

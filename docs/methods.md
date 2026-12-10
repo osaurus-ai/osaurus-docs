@@ -60,7 +60,7 @@ Methods live in `~/.osaurus/methods/methods.sqlite` (SQLCipher-encrypted if you'
 
 There isn't a dedicated "Methods" tab in the app — methods live alongside skills in the same capability index. To inspect what's been learned:
 
-- **Settings → Insights** shows when methods were loaded and whether they succeeded or failed
+- **Insights** in the navigation rail shows when methods were loaded and whether they succeeded or failed
 - The methods database is browsable via SQLite tools if you really need to dig in
 
 ## Skills, Methods, Tools — the comparison

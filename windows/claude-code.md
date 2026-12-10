@@ -8,7 +8,7 @@ description: Use Claude's models in Osaurus for Windows through your signed-in C
 
 If you have Claude Code installed and signed in, Osaurus can use it as a provider: Claude's models in your Osaurus chats, on your Claude Pro or Max subscription, with no API key to paste and nothing for Osaurus to store. Osaurus runs your own `claude` command and never sees your credentials.
 
-On a Mac, Claude Code is a [Runtime](/harness-runtimes). On Windows it's a provider: its models sit in the model picker beside every other model, and Osaurus's agents, tools, and approvals work with it as they do with any model. GitHub Copilot and Antigravity work the same way on your own subscription; see [Coding plans](/windows/coding-plans).
+On a Mac, Claude Code is a [Runtime](/harness-runtimes). On Windows it's a provider: its models sit in the model picker beside every other model, and Osaurus's agents, tools, and approvals work with it as they do with any model. For GitHub Copilot and Antigravity, see [Coding plans](/windows/coding-plans).
 
 ## Set it up
 

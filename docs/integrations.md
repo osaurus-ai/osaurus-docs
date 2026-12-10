@@ -15,7 +15,7 @@ Osaurus offers these integration surfaces:
 - **Runtimes** — run an agent on Claude Code, Pi, or another agent program instead of Osaurus's own loop ([Runtimes](/harness-runtimes))
 - **Osaurus Bundles** — ship Osaurus with your own agents, skills, and MCP servers preinstalled ([Osaurus Bundles](/bundles))
 - **OpenAI/Anthropic/Open Responses/Ollama-compatible APIs** — drop-in for any SDK, including [Codex CLI](#codex-cli)
-- **Workflows and webhooks** — start a saved [workflow](/workflows) from your own code with a webhook [automation](/automations), then follow the run and answer its forms over HTTP ([SDK Examples](/sdk-examples))
+- **Workflows and webhooks** — start a saved [workflow](/workflows) through the [local CLI](/cli#osaurus-workflow), [macOS Shortcuts](/app-intents), stdio MCP, or a webhook [automation](/automations) from another app ([SDK Examples](/sdk-examples))
 - **Shared configuration** — for native macOS apps to discover the local Osaurus instance
 - **Your other devices** — your Macs and the Osaurus iPhone app chat with your agents end-to-end encrypted ([Devices & Sync](/devices))
 - **Messaging channels** — reach your agents from Telegram, Slack, WhatsApp, n8n, and more ([Agent Channels](/agent-channels))
@@ -26,6 +26,8 @@ For network, Remote Access, and any non-loopback caller, authenticate with an [`
 ## MCP Server
 
 Osaurus is a full [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server. Connect any MCP client to give AI agents access to your installed tools.
+
+For Cursor, Claude Desktop, Claude Code or Codex on this Mac, use `osaurus mcp install --client <name>` to register the CLI's absolute path and approve its access. See the [CLI MCP commands](/cli#osaurus-mcp) for client names, workflow selection, and uninstall. You can also configure stdio by hand:
 
 ### Cursor
 
@@ -78,10 +80,10 @@ The `osaurus mcp` command:
 
 - Proxies MCP protocol over stdio to the running server
 - Auto-launches Osaurus if it isn't running
-- Exposes all installed tools to the connected client
-- Accepts `--access-key` (or `OSAURUS_MCP_ACCESS_KEY`) when the server has network exposure enabled — see [CLI](/cli)
+- Exposes installed tools to the connected client; use `--tools` to limit the list
+- Reuses local CLI approval or accepts `--access-key` (or `OSAURUS_MCP_ACCESS_KEY`) for ordinary MCP routes — see [CLI](/cli)
 
-[Workflow](/workflows) tools aren't exposed to MCP clients this way: calling them over MCP needs the token Osaurus gives an [agent runtime](/harness-runtimes) it launches. To run a workflow from outside, use a webhook automation ([SDK Examples](/sdk-examples)).
+To expose selected [workflows](/workflows) as stdio tools, add `--workflows "Morning Brief"` (or a comma-separated selection) to the CLI arguments. Workflow runs require local CLI approval. If a form needs an answer, complete it in Osaurus and use `workflow_run_status` to check the run. For integrations outside this Mac, use a webhook automation ([SDK Examples](/sdk-examples)).
 
 ### HTTP MCP Endpoints
 
@@ -343,7 +345,7 @@ For non-loopback callers, create an [`osk-v1` access key](/identity) in **Settin
 
 ### iPhone app
 
-The Osaurus iPhone app joins your Macs from **Settings → Sharing → Devices** (**Add a Device**, the same way as another Mac) and chats with your agents end-to-end encrypted. See [Devices & Sync](/devices).
+Pair the Osaurus iPhone app from **Settings → Sharing → Devices** on your Mac. Over the end-to-end encrypted sync connection you can chat with your agents, run saved workflows, or [build and test a workflow with the Architect](/workflows-build#build-from-your-iphone). Those jobs still run on the Mac. See [Devices & Sync](/devices).
 
 ### Electron
 

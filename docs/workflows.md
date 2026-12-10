@@ -6,7 +6,7 @@ description: A workflow is a task Osaurus remembers how to do. Describe it once,
 
 # Workflows
 
-A workflow is a task Osaurus remembers how to do. You describe it once, check that it works, and from then on it runs the same way every time, with one click or on a schedule.
+A workflow is a task Osaurus remembers how to do. You describe it once, check that it works, and then run it again by hand or let an automation start it.
 
 Osaurus comes with a few ready to use. You can build your own just by describing it in a chat, and you can share any workflow with a link.
 
@@ -23,10 +23,10 @@ Tomorrow, you can have that page waiting for you at 8 without clicking anything.
 A chat is great for a one-off question. A workflow is for the things you do again and again.
 
 - **No retyping.** You explain the task once. After that it's one click, or no clicks at all.
-- **The same result every time.** A workflow follows the same steps in the same order, so a good result stays good.
+- **A repeatable process.** A workflow follows the steps you tested. Its result can still change with its inputs, your files, or a model's response.
 - **You can see every step.** Before it runs, you can read exactly what it will do, in plain words.
-- **You know what leaves your Mac.** Every workflow is marked **Runs on this Mac** or **Uses the cloud**, so there are no surprises.
-- **It runs where you are.** Start it from the Workflows page, from a chat, by asking Osaurus, from one of your agents, or on a schedule.
+- **You can check what it uses.** Review its models, apps, folders and services before running it.
+- **Start it where it fits.** Run it from Workflows, chat, Shortcuts or the terminal, or let an agent or an automation start it.
 - **You can share it.** Send someone a link and they can install your workflow on their own Mac, with their own accounts and keys.
 
 ## How it works
@@ -42,7 +42,7 @@ flowchart LR
 
 1. **Describe it.** Tell the [Architect](/glossary#architect), a helper that builds workflows for you, what you want in your own words. [Build with the Architect →](/workflows-build)
 2. **Test it.** Run it once with an example to check the result.
-3. **Save it.** It joins your workflows, ready to run.
+3. **Add it.** A passing test lets you add it to **My Workflows**.
 4. **Use it.** [Run it](/workflows-run) whenever you like, [put it on a schedule](/automations), or [share it with a link](/workflows-share).
 
 ## Workflows that come with Osaurus
@@ -73,21 +73,19 @@ Three **[Starters](/glossary#starter)** are ready-made writing helpers you can a
 
 Starters use [Apple Intelligence](/models/apple-intelligence) when your Mac has it, and your default model otherwise.
 
-To add one, click **Workflows** on the left edge of the window, click **New Workflow**, and pick it under **Or add a ready-made workflow**. You'll see a preview of the form and the result before you click **Add**.
+To add one, open **Workflows → New Workflow** and pick a ready-made workflow. Review the preview before adding it. If it needs a model or another dependency, the installer helps you set that up.
 
 ## Find your workflows
 
 Click **Workflows**, the second icon on the narrow strip along the left edge of the window, just under Chat.
 
-The Workflows page shows:
+Use the Workflows sidebar to move between **Home**, **Activity**, and **All Workflows**. Use the sidebar search to find a workflow; pin anything you use often so it stays near the top. Unfinished Architect drafts are under **Drafts**. If you belong to a [workspace](/glossary#workspace), **Workspaces** shows workflows you can get from your team.
 
-- **Running now**: anything running at the moment, with **Stop**, and **Respond** if it's waiting for an answer from you.
-- **All**: every workflow on this Mac, each with **Run** (or **Set Up** if it still needs something).
-- **Drafts**: workflows you started with the Architect but haven't saved yet, with **Continue**.
-- **Published**: workflows you've shared on the web.
-- **Workspaces**: workflows your team shared, if you belong to a [workspace](/glossary#workspace).
+- **Home** shows live runs, workflows that need attention, pinned workflows, your library and automations. **Get Started** helps you try one, turn on an automation, create your own, or browse the Store.
+- **Activity** is the run history across workflows. Use it to see what's running, what finished, or what needs attention.
+- **A workflow's own page** brings together **Run Now**, **Recent Runs**, **When It Runs**, and **What It Does**. You can edit, pin or share the workflow from here.
 
-Tabs only appear once they have something in them. Above the tabs, **New Workflow** (⌘N) starts a new one and **Import** brings one in from a file.
+Use **New Workflow** (⌘N) to build one and **Import a Workflow File…** on Home to bring one in from a file. The sidebar lightning bolt starts an automation setup.
 
 ## Next steps
 
@@ -105,4 +103,4 @@ Tabs only appear once they have something in them. Above the tabs, **New Workflo
 - **Model slots:** a built-in's writing step uses a model slot named `writer` that's limited to local models, unless the model chosen during setup was a cloud model. Starters allow the cloud for `writer` and prefer Apple Foundation Models.
 - **Installed workflows** live in `~/.osaurus/workflows/`. A file edited outside Osaurus reads **Changed outside Osaurus** and won't run until you review it in **Set Up…**.
 - **Not the same as a Method:** a [Method](/methods) is a tool sequence an agent saved from a chat. A workflow is built with the Architect and has a form and a result.
-- **Developers:** the full model is in upstream [`docs/WORKFLOWS.md`](https://github.com/osaurus-ai/osaurus/blob/main/docs/WORKFLOWS.md). Runs can be started and answered over the [HTTP API](/api).
+- **Developers:** see upstream [`docs/WORKFLOWS.md`](https://github.com/osaurus-ai/osaurus/blob/1.0.20/docs/WORKFLOWS.md) for the workflow format and [CLI](/cli#osaurus-workflow) for running workflows from the terminal.

@@ -40,9 +40,9 @@ The approval sheet says in plain words what the agent wants to do, like **Run a 
 
 - **Run once** allows this one action. Press Return for the same thing.
 - **Deny** refuses it. Press Esc for the same thing.
-- **Don't ask again** lets you skip the question: **For the Rest of This Reply** (until the agent finishes answering), or **Always Allow…** for that tool on this agent.
+- **Don't ask again** lists the choices available for that call. In a custom agent's own chat, that can include **Always Allow** for the tool on this agent or every agent, and **Never Ask** for this agent's standard approval cards.
 
-The sheet waits for you. It never times out on its own.
+The **Approvals Off** chip shows when standard cards are being skipped. Calls that skip a card are marked **Ran without asking**. Protected actions, workflow steps, and requests from people using a shared agent keep their own rules; shared-agent requests can expire. See [Tool Permissions](/tools#tool-permissions).
 
 ## Working Folder or Sandbox
 
@@ -55,7 +55,9 @@ An agent can work in one of two places:
 
 New agents you create start with the Sandbox on, where your Mac supports it. An agent uses **one or the other, never both**. Picking a folder turns that agent's Sandbox off first. To turn it back on later, open **Settings → Agents**, pick the agent, then go to **Abilities → Sandbox** and switch on **Autonomous Execution**.
 
-The [Orchestrator](/glossary#orchestrator) (the built-in assistant, named "Osaurus" unless you renamed it) doesn't open or change files itself. You can still give its chat a folder with the same **Folder** button, or in **Settings → Agents → Orchestrator → Working Folder**. When it hands work to one of your agents that has no folder of its own, that agent works inside this folder and can make changes there. See [Orchestrator](/orchestrator).
+The [Orchestrator](/glossary#orchestrator) (the built-in assistant, named "Osaurus" unless you renamed it) doesn't open or change files itself. You can still give its chat a folder with the same **Folder** button, or in **Settings → Agents → Orchestrator → Working Folder**. When it hands work to one of your agents with no folder of its own, that agent can inherit this folder; the folder is never passed to a teammate's Mac. See [Orchestrator](/orchestrator).
+
+**Code Mode** under **Abilities → Overview** starts an agent's own chats and delegated tasks with a lean coding toolset. It uses the Working Folder if available, or the agent's Sandbox otherwise. It doesn't grant write access to a read-only folder or bypass approvals.
 
 ### Pick a Working Folder
 
@@ -72,8 +74,8 @@ What the agent can do in the folder:
 - Edit files, including existing Word, Excel, PowerPoint, and PDF documents, keeping their formatting.
 - Copy and search files.
 - Find personal details in files and hide them, if you turn that on (see [below](#bulk-edits-and-on-device-redaction)).
-- Run commands, after asking you first.
-- In a code repository, see what changed and save a new version, after asking you first.
+- Run commands, subject to tool permissions.
+- In a code repository, see what changed and save a new version, subject to tool permissions.
 
 It can't touch anything outside the folder.
 
@@ -160,7 +162,7 @@ Files the agent saves into a folder or the Sandbox don't appear in the chat by t
 
 Three loop tools drive the experience: `todo` publishes the live checklist, `clarify` pauses to ask one critical question, and `complete` ends the run with a verified summary. Each custom agent can switch off **Task Checklist**, **Clarifying Questions**, and **Share Artifacts** under **Abilities**; all three are on by default. For the formal schemas, see [Tool Contract](/tool-contract).
 
-Every custom-agent chat runs this loop. The Orchestrator doesn't: it answers what needs no tools and routes everything else (see [Orchestrator](/orchestrator)).
+Custom agents on Osaurus's built-in runtime use this loop. The Orchestrator answers directly or routes work, and both it and custom agents can hand off tasks through `run_workflow`. Each delegate runs separately; its result and shared artifacts come back to the launching chat. See [Orchestrator](/orchestrator) and [Subagents](/subagents).
 
 A chat you're watching runs in the chat window. Background work — [Automations](/automations), plugins, and the [HTTP API](/api) — runs the same loop as a task on a queue. See [Tasks](/tasks) and [Plugin Authoring](/plugin-authoring).
 
@@ -184,12 +186,12 @@ The project's language (Swift, Node, Python, Rust, Go) is auto-detected from man
 | `detect_pii` | Scan text files for personal information without changing them (needs **Redaction Tools**) |
 | `redact_file` | Replace detected values deterministically in one undoable pass (needs **Redaction Tools**) |
 | `file_operation_history` / `file_undo` | Review the session's file writes and edits, and revert individual operations |
-| `shell_run` | Run a shell command — for builds, installs, `mv`/`cp`/`rm`/`mkdir` (asks before running). Uses your login shell's `PATH`, so tools from Homebrew, mise, nvm, fnm, asdf, and similar managers resolve. |
-| `git_status` / `git_diff` / `git_commit` | When the folder is a git repo. `git_commit` asks before running. |
+| `shell_run` | Run a shell command, subject to tool permissions. Uses your login shell's `PATH`, so tools from Homebrew, mise, nvm, fnm, asdf, and similar managers resolve. |
+| `git_status` / `git_diff` / `git_commit` | Inspect or commit changes when the folder is a git repository, subject to tool permissions. |
 
 Files under roughly 60,000 characters normally arrive in one read. Larger reads return a bounded continuation with guidance to use search, bulk edit, or redaction tools instead of paging an entire file through the model; automatic continuation is capped so a malformed task cannot loop forever. Line numbers in reads and search results always refer to the file's real lines.
 
-The Orchestrator gets no file tools. Its Working Folder (stored in `~/.osaurus/config/default-agent.json`) is only inherited, with read and write access, by delegated agents that have no folder of their own.
+The Orchestrator gets no file tools. Its Working Folder (stored in `~/.osaurus/config/default-agent.json`) is only inherited by delegated local agents that have no folder of their own.
 
 ### File history
 

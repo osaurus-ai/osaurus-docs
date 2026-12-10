@@ -20,7 +20,7 @@ Claude Code is set up as a runtime for you the first time Osaurus opens. To use 
 
 That agent's chats now run on Claude Code, including its later chats. To switch back, pick any ordinary model in the picker.
 
-You can also choose the runtime on the agent's page: **Settings → Agents →** the agent **→ Runtime → Runs on**. The picker and this setting change the same thing.
+You can also choose the runtime on the agent's page: **Settings → Agents →** the agent **→ General → Model → Runs on**. The picker and this setting change the same thing.
 
 ## Add Pi or another runtime
 
@@ -34,11 +34,11 @@ Pi, and agent programs built on Pi, talk to Osaurus through Pi's RPC mode.
    - **Arguments**: one per line. For Pi, include `--mode` and `rpc`. Add `--session-id` and `{chat_id}` so a chat can pick up where it left off after a restart.
    - **Environment**: optional `NAME=value` lines. These are saved without encryption, so don't put passwords or keys here.
 3. Click **Test**. Osaurus starts the program once to make sure it answers.
-4. Pick the runtime for an agent in the chat's model picker or under **Runtime → Runs on** on the agent's page.
+4. Pick the runtime for an agent in the chat's model picker or under **General → Model → Runs on** on the agent's page.
 
 ## Claude Code options
 
-When an agent runs on Claude Code, **Claude Code Options** appear on the agent's page, under **Runtime**:
+When an agent runs on Claude Code, **Claude Code Options** appear on the agent's **General** tab:
 
 | Option | What it does |
 |---|---|
@@ -47,7 +47,7 @@ When an agent runs on Claude Code, **Claude Code Options** appear on the agent's
 | **Execution mode** | **Agent** lets Claude Code read and search files in the chat's folder. **Text only** turns off every tool, so it only writes replies. |
 | **Allow file changes** | Lets Claude Code edit files, but only inside the chat's folder. |
 | **Allow shell commands** | Lets Claude Code run commands. Osaurus can't limit what those commands touch. |
-| **Allow Osaurus read tools** | Lets Claude Code look up how Osaurus is set up and read its help. Needs the Osaurus server running. |
+| **Use Osaurus Tools** | Lets Claude Code call the enabled Osaurus tools it can use, including installed workflows and configuration help. On by default; needs the Osaurus server running. |
 | **Allow Osaurus configuration changes** | Lets Claude Code change Osaurus settings. Only on the [Orchestrator](/glossary#orchestrator). |
 
 Requests use your Claude subscription's limits, shared with your Claude Code sessions in Terminal.
@@ -68,7 +68,7 @@ The Osaurus server must be running. If it isn't, the Architect tells you it can'
 - **Your chat history stays in Osaurus** even if the program restarts.
 - **Stop works.** Osaurus asks the program to stop. If it doesn't stop within a few seconds, Osaurus closes it and starts a fresh one on your next message.
 
-Some things don't work with runtime agents yet. Other agents can't [delegate](/glossary#delegation) to them, and they don't appear in the Orchestrator's list. Computer Use, Browser Use, and AppleScript can't target them. In each case you get an error that names the runtime. Osaurus never quietly runs the agent its own way instead.
+Claude Code can use a subset of the agent's Osaurus tools through **Use Osaurus Tools**; the harness still supplies the model and conversation memory. The Orchestrator on Claude Code can use `run_workflow` to hand work to eligible agents. Other agents can't [delegate](/glossary#delegation) *to* runtime agents, and runtime agents don't appear in the Orchestrator's list. `POST /agents/{id}/run`, Computer Use, Browser Use, and AppleScript can't target them. Osaurus doesn't silently fall back to its own loop.
 
 ## Safety
 
@@ -156,9 +156,9 @@ These always win over the runtime's own environment lines; other `OSAURUS_*` nam
 
 Anything else returns `403 harness_token_scope`. On the MCP routes the token never widens the agent's permissions:
 
-- Only tools the agent's own settings allow are listed and callable. Tools set to **Ask** are refused, since nobody can approve from inside a harness.
+- Only tools the agent's own settings and the bridge allow are listed and callable. Calls that need an approval and have no supported chat approval route are refused. Orchestrator `run_workflow` calls from Claude Code can show run cards and request approvals in the open chat; **Stop** cancels the run.
 - `osaurus_config` runs only for the Default agent with **Allow Osaurus configuration changes** on.
-- Always refused: `spawn_agent`, the loop control tools (`todo`, `complete`, `clarify`, `speak`), and `prompt_working_folder`.
+- Always refused: `todo`, `complete`, `speak`, and `prompt_working_folder`. `clarify` is reserved for the Architect's bridge. The removed `spawn_agent` tool is not callable, and `remember` is not exposed through direct HTTP/MCP calls.
 - Computer Use, Browser Use, AppleScript, and Mac query return an "external harness" error.
 
 ### Pi RPC
@@ -175,7 +175,7 @@ claude --print --input-format stream-json --output-format stream-json --verbose
        [--mcp-config <file>] [--append-system-prompt-file <file>] <runtime arguments>
 ```
 
-**Agent** mode runs with `--permission-mode dontAsk` and an allow list: `Read`, `Grep`, `Glob`; `Edit(//<real folder path>/**)` with **Allow file changes**; `Bash` with **Allow shell commands**; and the Osaurus MCP tools (through `osaurus mcp`) with **Allow Osaurus read tools**. **Text only** disables every tool. The system prompt goes through a 0600 file, never argv.
+**Agent** mode runs with `--permission-mode dontAsk` and an allow list: `Read`, `Grep`, `Glob`; `Edit(//<real folder path>/**)` with **Allow file changes**; `Bash` with **Allow shell commands**; and the Osaurus MCP tools (through `osaurus mcp`) with **Use Osaurus Tools**. **Text only** disables every tool. The system prompt goes through a 0600 file, never argv.
 
 - `--tools` is an allow list of the built-ins the model sees: `Read`, `Grep`, `Glob` (and `TodoWrite` where the CLI has it), plus `Edit`, `Write`, `NotebookEdit` with file changes and `Bash`, `Monitor` with shell commands. WebFetch, WebSearch, sub-agents and agent-team tools are never offered.
 - `--effort` is passed only when **Claude effort** isn't Default. `--thinking-display summarized` makes Claude Code stream thinking summaries.
@@ -186,8 +186,8 @@ claude --print --input-format stream-json --output-format stream-json --verbose
 
 The Architect's surface is fixed, whatever the runtime or its Claude Code options say:
 
-- **Instructions:** its own built-in instructions, plus your extra instructions, plus a harness section: the draft is its only output, there's no `clarify` (it asks in a plain reply), and it stops after `workflow_propose_save`.
-- **Tools:** `workflow_draft`, `workflow_test`, `workflow_runs`, `workflow_discover`, `workflow_propose_save`, and a narrowed `osaurus_inspect`. Its token grants exactly these and never `osaurus_config`. Claude Code runs with `--tools ""` and Pi with `--no-builtin-tools`.
+- **Instructions:** its own built-in instructions, plus your extra instructions. It stops after `workflow_propose_save`.
+- **Tools:** `workflow_draft`, `workflow_test`, `workflow_runs`, `workflow_discover`, `workflow_propose_save`, a narrowed `osaurus_inspect`, and `clarify` for the question card in an open chat. Its token never grants `osaurus_config`. Claude Code runs with `--tools ""` and Pi with `--no-builtin-tools`.
 - **Pi bridge:** Pi has no MCP client, so for the Architect Osaurus loads a bundled extension that registers the token's tools from `GET /mcp/tools` and runs them through `POST /mcp/call`.
 - **Server:** if the Osaurus server isn't reachable at launch, the Architect is told its tools aren't connected; the process relaunches with them once the server is back.
 - **Save card:** a successful `workflow_propose_save` raises the same Save card as on Osaurus's own loop. Only the card's Save writes.

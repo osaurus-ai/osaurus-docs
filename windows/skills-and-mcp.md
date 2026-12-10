@@ -25,6 +25,8 @@ Skills work as [Skills](/skills) describes on the Mac, with the differences belo
 - **Import → From GitHub…** reads a repository with a `.claude-plugin/marketplace.json`. Enter `owner/repo` or the repository's address under **GitHub repository**, click **Find**, tick the skills you want (or **Select all not yet installed**), and click **Import selected**. Only the skills are imported. Each one is marked **GitHub**.
 - **Paste it into a chat.** Paste a link to a skill into a chat with the Orchestrator and ask it to set the skill up. It shows what it found on a card. Nothing is installed until you approve the card.
 
+**1.0.5 source:** GitHub import also looks in skill folders declared in a Claude plugin's `plugin.json`, including folders outside the default `skills/` location. This imports the skills, not the plugin itself.
+
 **Use a skill.** Agents see the list of skills that are on and load one when a task calls for it; this needs the agent's **Tools** ability. To use one yourself, type `/` and its name in the message box, or click **+** and choose **Command or skill…** (with the box empty). The skill applies to that one message.
 
 **Limit an agent's skills.** In the agent's editor, open **Skills** on the **Abilities** tab and choose **Only the skills I pick** instead of **All enabled skills**.

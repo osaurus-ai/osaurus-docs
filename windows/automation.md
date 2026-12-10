@@ -8,7 +8,7 @@ description: Have Osaurus for Windows do things by itself — run a workflow, an
 
 An automation does something for you without being asked: every weekday at 8, whenever a file lands in Downloads, or when an agent decides to check back tomorrow. It can run one of your [workflows](/windows/workflows), hand instructions to one of your agents, or ask a model a quick question.
 
-Everything is in **Settings → Automations**, which has four pages:
+The full editors are in **Settings → Automations**, which has four pages:
 
 - **Tasks**: send an agent off to do something in the background, and see every background run.
 - **Watchers**: run something whenever files change in a folder.
@@ -16,6 +16,8 @@ Everything is in **Settings → Automations**, which has four pages:
 - **Channels**: start runs from messages in other apps. See [Channels](/windows/channels).
 
 An agent can also book its own next run (see [Wake-ups](#wake-ups)).
+
+**1.0.5 source:** A workflow can also be automated directly from [When it runs](/windows/workflows-run#when-it-runs-105-source) or the sidebar's **Automate** bolt. These shortcuts create a schedule or watcher; use its full Settings editor to fill in required inputs or set permissions for unattended work.
 
 ## When they run
 
@@ -103,7 +105,7 @@ Your choices are saved as always-allow rules for that agent (or workflow) in tha
 ## Seeing the runs
 
 - **An agent's run** opens as its own read-only conversation under the agent, named **Schedule · *name*** or **Watcher · *name***. It's added without taking you away from what you're doing. You can read it and stop it, but not continue it. Every run is a fresh conversation that doesn't see earlier runs.
-- **A workflow's run** is listed with that workflow's runs in [Workflows](/windows/workflows-run), marked **Automation ·** and the automation's name.
+- **A workflow's run** is listed with that workflow's runs in [Workflows](/windows/workflows-run). The 1.0.5 source also lists trigger attempts that could not start in **Activity**.
 - **A model's answer** is saved as a read-only conversation under the [Orchestrator](/glossary#orchestrator), and listed in Tasks as **Model answer ·** and its name.
 
 Each editor also lists **Recent runs**, with **Open in Tasks**.

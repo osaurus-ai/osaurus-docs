@@ -36,10 +36,10 @@ Every other agent on this page is one you create, or one of the starter team.
 
 1. Open **Settings → Agents** (the gear at the bottom of the narrow strip on the left edge of the window, or press `⌘ ,`). You can also click **+** next to **Agents** in the chat sidebar.
 2. Click **New Agent**.
-3. Osaurus asks **What should your new agent do?** Describe it in your own words, pick an idea (**Assistant**, **Writer**, **Researcher**, **Coder**, or **Productivity**), or choose **Fill it in yourself instead**.
+3. Osaurus asks **What should your new agent do?** Describe it in your own words, pick an idea, or choose **Fill it in yourself instead**.
 4. Chat with the [Configurator](/glossary#configurator). As you talk, the agent's card fills in beside the chat: its name and look, then **Instructions**, **Tools**, and **Model**. The Configurator says why it turns on each tool, and asks at most a couple of questions.
 5. Change anything on the card with **Edit** (for tools, **Customize**). Parts you edit are marked **Edited by you**, and the Configurator keeps your choice.
-6. Click **Create Agent**. Nothing is saved until you do. The agent's page opens, with **Start Chatting**.
+6. Click **Create Agent**. Once the draft has a unique name, you can save it as shown even while the Configurator is still replying. This opens a chat with the new agent. If it needs local setup, **Finish setting up** offers **Set Up Now**.
 
 If you step away halfway, the Agents list keeps your draft with **Continue** and **Discard**, even after you quit Osaurus.
 
@@ -99,18 +99,22 @@ Agents other people have shared with you (see [Share an agent](#share-an-agent))
 
 ## The agent detail view
 
-Open any agent in **Settings → Agents** to see its page. The top holds what defines the agent: its name and **Brief description (optional)**, **Runtime**, **Model**, **System Prompt**, **Voice**, and **Advanced Settings** (custom creativity and reply-length settings for this agent). Below that, under **More Settings**, one row opens each group of settings:
+Open an agent in **Settings → Agents**. The **General** tab holds its name and description, **Model** (including **Runs on**), **System Prompt**, **Voice**, and **Advanced Settings**. The other tabs group its settings by what you want to change:
 
-| Row | What's there |
+| Tab | What's there |
 |---|---|
 | **Abilities** | Every ability switch, with an estimate of its cost, and the [workflows](/workflows) the agent may run. From here, **Tools**, **Subagents** and **Sandbox** open the details: which [tools](/glossary#tool) it can use, handing work to other agents, and [Sandbox](/glossary#sandbox) settings and saved passwords. Some [plugins](/glossary#plugin) add their own rows here too. |
 | **Appearance** | The avatar, and the greeting and quick prompts shown in an empty chat |
-| **Sharing & Channels** | The agent's [Remote Access](/glossary#remote-access), which [workspaces](/glossary#workspace) it's shared with, its **Guests** (people you sent a link, with a **Revoke** button), and **On Channels**: where it answers on [messaging apps](/agent-channels) |
+| **Sharing** | The agent's [Remote Access](/glossary#remote-access), which [workspaces](/glossary#workspace) it's shared with, its **Guests** (people you sent a link, with a **Revoke** button), and **On Channels**: where it answers on [messaging apps](/agent-channels) |
 | **Automations** | Every [automation](/automations) that runs this agent, with **Add Automation**, and the agent's recent tasks |
 | **Memory** | Chat history, pinned facts, and summaries of past conversations |
 | **Database** | The agent's own [database](/agent-db), and **Export Bundle** to move the agent to another Mac |
 
 Anything you leave empty uses your general Osaurus settings. Light or dark appearance is the same for the whole app; see [Appearance](/appearance).
+
+Under **General → Model**, pick a default model or turn on **Lock Model** to require it. A locked agent shows a lock in chat instead of the model picker. If the required model or provider isn't available, the agent won't silently fall back. The lock also takes precedence over a delegating agent's model override, and `POST /agents/{id}/run` refuses a different model. On an external runtime, the runtime chooses the model instead.
+
+**General → Advanced Settings** holds **Generation Overrides** and **Show Response Metrics**. Generation defaults apply to chat, scheduled work, and delegated runs on Osaurus's own loop; explicit request or workflow values take precedence, and delegation limits can tighten max tokens.
 
 ## Abilities
 
@@ -127,12 +131,13 @@ Anything you leave empty uses your general Osaurus settings. Light or dark appea
 | | **Clarifying Questions** | Stop and ask you a question when a task is unclear | On |
 | | **Calculator** | Exact sums, for agents that work with budgets, invoices, or other numbers | Off |
 | | **Redaction Tools** | Find and hide names, emails, phone numbers, and other personal details in files in the Working Folder | Off |
-| Memory & Recall | **Memory Recall** | Let the agent search its own memory during a chat (separate from Memory, which only brings things up automatically) | Off |
+| Memory & Recall | **Memory Recall** | Let the agent search its own memory and save facts you ask it to remember (separate from automatic Memory) | Off |
 | Knowledge | **Knowledge** | Search the [Knowledge](/glossary#knowledge) collections (folders of your documents) you tick right under the switch | Off |
 | Web | **Web Search** | [Search the web](/web-search) | On |
 | Autonomy | **Self-scheduling** | Let the agent set reminders to run again later, and send you notifications. Limits are under **Scheduling** on the agent's page. | Off |
 | Data | **Database** | A private [database](/agent-db) for organized data. With a cloud model, the names of tables and columns are sent along with requests; the data itself isn't. | Off |
 | Code Execution | **Autonomous Execution** | The main switch for running code in the Sandbox. More settings are in **Abilities → Sandbox**. | On where the Sandbox is supported |
+| Code Execution | **Code Mode** | Start chats and delegated tasks with a lean coding toolset. Use the Working Folder if available, or the Sandbox if not. | On for Builder; otherwise off |
 | Working Folder | **Working Folder** | The one folder on your Mac this agent works in. **Read Only** lets it read and search there but never change anything. See [Working folders and the Sandbox](#working-folders-and-the-sandbox). | No folder |
 
 Most abilities rely on tools, so they pause (with a note) when the main **Tools** switch is off.
@@ -152,13 +157,13 @@ This suits coaching or journaling agents, or anything where you want plain conve
 
 ## Apple apps
 
-Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps & Location, Music, and Shortcuts are built in. They're **off for every agent** until you turn them on.
+Calendar, Reminders, Contacts, Notes, Mail, Messages, Maps & Location, Music, and Shortcuts are built in. They're off for new custom agents until you turn them on; some starter agents come with specific apps enabled.
 
 1. Open the agent and go to **Abilities → Tools**.
 2. Each app has its own group at the top. Turn on the apps this agent should use.
-3. macOS asks for permission to use that app. If you decline, the group shows **Permission needed**; click it to try again.
+3. Osaurus asks for missing access that macOS can prompt for. Where the app shows **Permission needed**, click it to open the relevant permission flow.
 
-Osaurus always asks before an agent sends mail or a message, or deletes anything. The Orchestrator never uses these apps itself, but you can ask it to *"give Planner access to Calendar"* and it updates that agent for you. [Apple Apps →](/apple-apps)
+Osaurus always asks before an agent sends mail or a message, or deletes a calendar event or reminder. The Orchestrator never uses these apps itself, but you can ask it to *"give Planner access to Calendar"* and review the proposed change. [Apple Apps →](/apple-apps)
 
 ## The tool picker
 
@@ -179,6 +184,8 @@ Tools are grouped by where they come from:
 
 For each group you can open it to see every tool, turn the whole group on or off at once, and see how many are on. Each tool shows its name, a short description, and roughly how much context it costs. You can search by name or description.
 
+Under **Abilities → Tools → Tool Settings**, **Tool Approvals** controls standard approval cards for this agent: **Use Global Setting**, **Ask**, or **Never Ask**. Enabled tools can also have their own **Default**, **Auto**, **Ask**, or **Deny** policy. Global denies and protected actions still take precedence, and workflow steps keep their own approvals. See [Tool Permissions](/tools#tool-permissions).
+
 ### Which skills an agent can use
 
 [Skills](/glossary#skill) (ready-made playbooks) are shared by all your agents. By default every installed skill is available to every agent you create, with nothing to switch on.
@@ -196,7 +203,7 @@ Either way, a tool you've switched off in the picker is never offered to the age
 
 ## Run an agent on Claude Code or Pi
 
-Normally Osaurus runs an agent's chats itself. **Runtime → Runs on**, near the top of the agent's page, can hand them to an outside agent program instead, such as Claude Code or Pi. You can also switch from the chat's model picker, where each runtime has its own column. The outside program brings its own model and tools, so the agent's Osaurus abilities, memory, and Sandbox don't apply while it's on a runtime. See [Runtimes](/harness-runtimes).
+Normally Osaurus runs an agent's chats itself. **General → Model → Runs on** can hand them to an outside agent program instead, such as Claude Code or Pi. You can also switch from the chat's model picker, where each runtime has its own column. The runtime supplies the model and memory; Claude Code can also call a subset of the agent's Osaurus tools. See [Runtimes](/harness-runtimes).
 
 ## Working folders and the Sandbox
 
@@ -243,7 +250,7 @@ These are all off until you turn them on. Every new agent you create is automati
 
 ## Memory per agent
 
-Each agent has its own [memory](/glossary#memory): pinned facts, past conversations, and preferences like *"I prefer tabs over spaces"* or *"Reply in English."* So your Code Assistant doesn't pick up things you told your journaling agent. (Preferences you set for Osaurus as a whole apply to every agent.)
+Each agent has its own [memory](/glossary#memory) of pinned facts and past conversations. Your Code Assistant doesn't read your journaling agent's history. Your shared Memory Profile, including identity overrides such as *"Reply in English"*, can apply across agents.
 
 For an agent that remembers nothing, turn the **Memory** ability off. [Memory →](/memory)
 
@@ -259,7 +266,7 @@ An agent with access can also flag out-of-date documents and suggest edits. Edit
 
 ## The built-in Orchestrator
 
-Osaurus comes with the **Orchestrator** built in. It's the agent you talk to first, and the one new chats start with unless you choose another. It answers simple questions itself and routes everything else: settings changes go to the [Configurator](/glossary#configurator), building a workflow goes to the [Architect](/glossary#architect), and a task one of your saved workflows does runs that workflow. Other hands-on work goes to one of your agents or to a built-in [helper](/glossary#helpers) (Research, Files, Browser, or Code). Files they make show up in your chat.
+Osaurus comes with the **Orchestrator** built in. It's the agent you talk to first, and the one new chats start with unless you choose another. It answers simple questions itself and routes everything else: settings changes go to the [Configurator](/glossary#configurator), building a workflow goes to the [Architect](/glossary#architect), and a task one of your saved workflows does runs that workflow. Other hands-on work goes to one of your agents or to an enabled built-in [helper](/glossary#helpers): Research, Files, Browser, Code, or Computer. Files they make show up in your chat.
 
 You can change its name and instructions in **Settings → Agents → Orchestrator**, but its core setup is protected. It never reads or changes files itself, and never uses the Sandbox. A Working Folder you give it is passed on to the agents it hands work to, whose own safety settings still apply. Every agent you create is added to the list of agents it may hand work to (**Settings → Agents → Delegation**). If you remove one, Osaurus remembers and doesn't add it back. See [Orchestrator](/orchestrator).
 
@@ -269,7 +276,7 @@ Sharing an agent doesn't send a copy. It gives the other person a **live connect
 
 Click the **Share** button at the top of the agent's page, then **Share…**. Choose who gets to chat with it:
 
-- **Workspace**: share it with a team [workspace](/workspaces), so every member can chat with it from their own Osaurus and hand it work. Their chats use workspace credits. Pick the workspace, then choose the name it shows there and who pays. If you have no workspace to share to, the sheet says so. **Sharing & Channels** on the agent's page lists the workspaces it's **Shared with**, each with **Open workspace** and **Unshare**.
+- **Workspace**: share it with a team [workspace](/workspaces), so every member can chat with it from their own Osaurus and hand it work. Their chats use workspace credits. Pick the workspace, then choose the name it shows there and who pays. If you have no workspace to share to, the sheet says so. **Sharing** on the agent's page lists the workspaces it's **Shared with**, each with **Open workspace** and **Unshare**.
 - **Guest Link**: a link for one person (see below).
 
 The same **Share** button has **Save as Template**, which saves a copy of the setup rather than sharing the agent. See [Agent Templates](/agent-templates).
@@ -284,11 +291,11 @@ Built-in agents can't be shared. Duplicate one first.
 4. Click **Create Link**.
 5. Send it however you like. You get the link to copy, a **QR code**, and a **Share…** button for Messages, AirDrop, Mail, and so on.
 
-Each link works **once**. To share with three people, create three links. Guests chat with the agent as you set it up, running on your Mac. They don't see your other agents or chats. Tools that need your approval wait for you in the **Inbox**.
+Each link works **once**. To share with three people, create three links. Guests chat with the agent as you set it up, running on your Mac. They don't see your other agents or chats. By default, tools that need your approval are declined for guests; if the agent is set to ask its owner, requests wait for you in the **Inbox**.
 
 ### Keep track of guests
 
-**Sharing & Channels** on the agent's page lists everyone you've sent a link, under **Guests**:
+**Sharing** on the agent's page lists everyone you've sent a link, under **Guests**:
 
 | Status | What it means |
 |---|---|
@@ -354,10 +361,10 @@ An agent is a saved configuration with its own:
 - **Tools** — its own enabled tool set, including the built-in Apple Apps, plus the Auto/Manual toggle, and an optional skill allow-list (`agents[].skills` in config: omitted = unchanged, `null` = all, a list = only those)
 - **Runtime** — `builtin` or a registered [harness runtime](/harness-runtimes), plus Claude Code options when it runs on Claude Code
 - **Working Folder** — the one Mac folder the agent works inside, remembered from the chat Folder chip, with an optional read-only flag
-- **Memory** — pinned facts, episode digests, and identity overrides, stored per agent
+- **Memory** — pinned facts and episode digests stored per agent, plus access to the shared Memory Profile
 - **Database** — an optional private SQLite database ([Agent DB](/agent-db)). It follows the app-wide storage setting: plaintext (protected by FileVault) by default, SQLCipher-encrypted if you turned on **Encrypt Local Data at Rest (SQLCipher)** in **Settings → Privacy & Security → Data & Storage**.
 - **Sandbox permissions** — an `autonomous_exec` config, down to per-domain network allowlists
-- **Subagents** — which agents it may delegate to with `spawn_agent`, plus the `image` and `video` tools, Computer Use, Browser Use, and AppleScript
+- **Subagents** — which agents it may delegate to with `run_workflow`, plus the `image` and `video` tools, Computer Use, Browser Use, and AppleScript
 - **Automations** — none are stored on the agent; [automations](/automations) that target it are listed on its **Automations** page. Self-scheduling is opt-in.
 - **Plugin instructions** — optional per-plugin instruction overrides
 
@@ -392,7 +399,7 @@ See [Sandbox Internals](/sandbox).
 
 ### Orchestrator tools
 
-The Orchestrator's own tools are `status`, `state`, `configurator_handoff`, `architect_handoff`, `run_workflow`, and `clarify`. It has no file tools and doesn't call `spawn_agent`; it reaches your agents and the built-in helpers through `run_workflow`, each running as a one-step workflow. Configuration (`osaurus_config`, `osaurus_inspect`, `osaurus_help`) belongs to the Configurator. Child artifacts are adopted into the parent conversation. Every custom-agent creation path — the editor, declarative config, duplicate, template, bundle import, or backup restore — registers the new agent in its allowed subagents; existing installs are seeded once, and an intentionally empty list isn't repopulated. An agent entry created with `orchestrator_spawnable: false` (used by [Osaurus Bundles](/bundles)) is left out; patching an existing agent ignores the key, and a `delegation.spawnable_agents` list in the same document wins. Agents on a [harness runtime](/harness-runtimes) are left out of the Orchestrator's roster. The agent for new chats is the [`new_chat_agent`](/configuration) setting.
+The Orchestrator's own tools are `status`, `state`, `configurator_handoff`, `architect_handoff`, `run_workflow`, and `clarify`. It has no file tools; it reaches your agents and the built-in helpers through `run_workflow`, each running as a one-step workflow. Configuration (`osaurus_config`, `osaurus_inspect`, `osaurus_help`) belongs to the Configurator. Child artifacts are adopted into the parent conversation. Every custom-agent creation path — the editor, declarative config, duplicate, template, bundle import, or backup restore — registers the new agent in its allowed subagents; existing installs are seeded once, and an intentionally empty list isn't repopulated. An agent entry created with `orchestrator_spawnable: false` (used by [Osaurus Bundles](/bundles)) is left out; patching an existing agent ignores the key, and a `delegation.spawnable_agents` list in the same document wins. Agents on a [harness runtime](/harness-runtimes) are left out of the Orchestrator's roster. The agent for new chats is the [`new_chat_agent`](/configuration) setting.
 
 ### Sharing internals
 

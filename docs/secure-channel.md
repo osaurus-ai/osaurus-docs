@@ -21,7 +21,7 @@ You don't turn the Secure Channel on. It just covers these connections:
 Apps on your own Mac, like the command line or Shortcuts, talk to Osaurus directly. Their messages never leave your computer, so they don't need it.
 
 :::note[Your own devices use Sync]
-Your own Macs and iPhone don't use the Secure Channel to reach each other. They're linked through [Devices & Sync](/devices), which has its own end-to-end encryption between your devices. It's a separate connection with its own keys, and it never carries a teammate's or guest's traffic.
+Your paired Macs and iPhone use [Devices & Sync](/devices) when sharing chats or asking a Mac to run an agent or workflow. Sync has its own end-to-end encryption, keys, discovery and relays. Its **Anywhere (Beta)** setting doesn't turn on Remote Access or carry a teammate's or guest's traffic.
 :::
 
 ## What it protects

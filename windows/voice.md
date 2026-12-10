@@ -84,7 +84,7 @@ The speech engine holds about 0.8 GB of memory while loaded. **Unload after idle
 
 | Message or problem | What to do |
 |---|---|
-| Speech to text won't install (1.0.3 and earlier) | The model's download changed and older versions refused it. Update to Osaurus 1.0.4 or later |
+| Speech to text won't install on an older build | The 1.0.4 baseline pins the replacement model archive. Check [which build you have](/windows/installation#updates) before assuming the fix is installed |
 | "Install speech to text and a voice in Settings → Voice to call." | Install both in **Settings → Models → Voice** |
 | "Windows is blocking the microphone." | Allow it in Windows **Settings → Privacy & security → Microphone** |
 | "That app didn't take typing." | The app runs as administrator. Paste the words with Ctrl+V |

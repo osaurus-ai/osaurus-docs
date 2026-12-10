@@ -100,7 +100,8 @@ These routes are intentionally loopback-only:
 | Endpoint | Method | Description |
 | -------- | ------ | ----------- |
 | `/memory/ingest` | POST | Bulk-ingest conversation turns for memory extraction |
-| `/agents` | GET | List custom agents with memory entry counts (episodes + active pinned facts) |
+| `/memory/context` | POST | Owner-only preview of memory recall without running inference |
+| `/agents` | GET | List agents with memory entry counts (episodes + active pinned facts); built-ins are owner-only |
 
 ### Server-side agent loop
 
@@ -439,12 +440,13 @@ With a local MLX model, `response_format: {"type": "json_schema", …}` on Chat 
 
 ### POST /agents/&#123;id&#125;/run
 
-Server-side autonomous tool loop. Osaurus executes tools on your behalf, manages the iteration budget, streams tool-execution hints, and returns only when the model is done. (This is the path the in-app chat uses.)
+Server-side agent loop. It composes the agent's context, including enabled memory, and executes tools allowed on this surface. It manages the iteration budget, streams tool-execution hints, and returns when the model is done.
 
-- Each pending `tool_call` is executed against the registered `ToolRegistry` (sandbox, folder, MCP, plugin tools — everything the agent has access to)
+- Each pending `tool_call` is checked against the agent's settings and the [external tool restrictions](#tools-denied-to-external-callers). Tools that need approval are declined if there's no supported way for someone to answer the card.
 - Independent tool calls within a single model turn run **in parallel**
 - The loop defaults to 30 iterations (configurable via the chat settings' max tool attempts, capped at 120); if the budget is exhausted while still requesting tools, a notice is appended to the stream
 - Honors client-supplied `tools` (merged with the agent's always-loaded set) and `tool_choice`
+- Omit `model` to use the agent's configuration. An agent with **Lock Model** on refuses a different model and won't fall back if its required model is unavailable. Shared workspace agents also require the owner's configured model. External [harness runtime](/harness-runtimes) agents aren't supported on this route.
 
 ### POST /agents/&#123;id&#125;/dispatch
 
@@ -486,7 +488,7 @@ A [workflow](/workflows) run started from outside the app can't wait for a perso
 **Starting a run from outside the app:**
 
 - **Webhook automation** (simplest for scripts). In **Settings → Automations → Add Automation**, pick **Webhook**, set **Do** to **Run Workflow**, and map the workflow's inputs from the posted body. `POST /events/{token}` returns `202 {run_id, status, status_url}`; `GET /events/{token}/runs/{run_id}` adds `workflow_run_id` once the workflow has started. See [Automations](/automations).
-- **An agent.** A custom agent calls the workflows turned on for it (**Settings → Agents →** the agent **→ Abilities → Workflows**) as tools named `workflow_<name>`; the Orchestrator calls workflows marked **Osaurus can run this for you** with `run_workflow`.
+- **An agent.** A custom agent calls the workflows turned on for it (**Settings → Agents →** the agent **→ Abilities → Workflows**) as tools named `workflow_<slug>`; the Orchestrator calls workflows marked **Osaurus can run this for you** with `run_workflow`. Agents and helpers used for [delegation](/subagents) are one-step wrappers, not installed workflows or standalone HTTP endpoints.
 - **MCP.** Workflow tools need a chat agent bound, which only a [runtime's](/harness-runtimes) agent token provides. They are not listed on `/mcp/tools` for other callers.
 - **A teammate** runs a shared agent's workflows through the [hosted routes](#hosted-workflow-runs) below.
 
@@ -1047,6 +1049,7 @@ Some tools only run inside the app, even when they're registered and a chat has 
 - **Channel tools** — every `agent_channel_*` tool.
 - **[Apple Apps](/apple-apps)** — every built-in `calendar_*`, `reminders_*`, `contacts_*`, `notes_*`, `mail_*`, `messages_*`, `location_*`, `maps_*`, `music_*`, and `shortcuts_*` tool. They're per-agent, approval-gated, and backed by your macOS privacy grants; drive them through an agent in the app instead.
 - **`prompt_working_folder`** — it opens a folder picker, so it needs someone at the Mac.
+- **`remember`** — a chat-only fact write under [Memory Recall](/memory). To import transcript turns over HTTP, use `POST /memory/ingest`.
 
 One narrow exception: when an authenticated remote caller (a [Secure Channel](/secure-channel) session with an agent-scoped key — never loopback, plaintext, `/mcp/call`, or a cross-agent key) drives an agent that has a **Working Folder**, `/agents/{id}/run` may execute `file_write` and `file_edit` confined to that folder. `file_read` is always permitted; `shell_run`, `git_commit`, and `file_undo` stay denied.
 
@@ -1098,37 +1101,17 @@ The balance is cached for 30 seconds and always reflects a value fetched from th
 
 ## Memory API
 
-Osaurus exposes its [memory system](/memory) through the HTTP API, so any OpenAI-compatible client gets persistent, on-device personalization.
+Osaurus composes [memory](/memory) for agent runs. The memory API lets you import conversation turns and inspect what would be recalled.
 
 ### The `X-Osaurus-Agent-Id` header
 
-Add the `X-Osaurus-Agent-Id` header to a `POST /v1/chat/completions` request to attribute the session to a specific agent — chat history and memory *recording* are grouped under that agent.
-
 :::warning[No memory injection on chat completions]
-`/v1/chat/completions` is a passthrough: agent memory is **not** injected into the prompt on this path, even with the header set. For memory-enriched requests (relevance gate, memory sections, identity overrides), use [`POST /agents/{id}/run`](#post-agentsidrun) or the in-app chat.
+`/v1/chat/completions` is a passthrough: it neither injects nor records agent memory, even with this header set. The header is checked against an agent-scoped key; it doesn't enable agent context. Raw inference is recorded in Insights, not saved as a chat. Use [`POST /agents/{id}/run`](#post-agentsidrun) or the in-app chat for memory-enriched requests.
 :::
-
-Use a real agent UUID from `GET /agents` as the header value.
-
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="http://127.0.0.1:1337/v1",
-    api_key="osaurus",
-    # Use an agent UUID from GET /agents
-    default_headers={"X-Osaurus-Agent-Id": "9A2B4C6D-1122-3344-5566-77889900AABB"},
-)
-
-response = client.chat.completions.create(
-    model="your-model-name",
-    messages=[{"role": "user", "content": "What did we talk about last time?"}],
-)
-```
 
 ### POST /memory/ingest
 
-Bulk-ingest conversation turns so the memory system can learn from them. Useful for seeding memory from existing chat logs, migrating from another system, or running benchmarks. Distillation flushes immediately at the end of the batch — you do not have to wait for the writer's debounce.
+Bulk-ingest conversation turns to seed an agent's memory. Unless `skip_extraction` is set, the endpoint waits for distillation and reports its outcome. Allow time for the Core Model to cold-load.
 
 **Request Body:**
 
@@ -1153,7 +1136,7 @@ Bulk-ingest conversation turns so the memory system can learn from them. Useful 
 | `session_date` | string | No | Optional ISO 8601 date for the whole batch |
 | `skip_extraction` | bool | No | When `true`, only insert transcript rows; skip distillation |
 
-Distillation produces an episode and (when warranted) a small set of pinned facts. Response: `{"status":"ok","turns_ingested":N}`.
+The response includes `status` and `turns_ingested`, plus `distillation` unless extraction was skipped, and `episode_id` if one was written. `status: "ok"` confirms the turns were written; check `distillation` for `distilled`, `no_signals`, or a `skipped:`, `empty:`, `dead_letter:`, or `error:` outcome. Reusing the conversation ID replaces its transcript and, when extraction is on, its episode and pending signals.
 
 **Example with cURL:**
 
@@ -1170,9 +1153,15 @@ curl http://127.0.0.1:1337/memory/ingest \
   }'
 ```
 
+### POST /memory/context
+
+Preview the recall block without running a model. Send `{"agent_id":"<agent UUID>","query":"What did we decide last week?"}`; optionally include a `project_id` UUID. This read-only endpoint is owner-only. Global memory off returns `503 memory_disabled`.
+
+The response includes `agent_id`, `context`, `tokens`, `sections`, and `latency_ms`. With agent memory on, `candidates` lists the hits considered, their ranks and relevance scores, and whether each was injected, below threshold, or over budget. When an external provider was queried, `external` reports its name and whether it contributed to the block.
+
 ### GET /agents
 
-Returns your custom agents (built-in agents are excluded) with memory entry counts. `memory_entry_count` is the number of stored memory entries — distilled episodes plus active pinned facts. Use this to discover valid agent IDs for the `X-Osaurus-Agent-Id` header.
+Returns agent IDs and `memory_entry_count` (distilled episodes plus active pinned facts). Built-in agents are listed only to owner callers. Use a custom agent's ID for `/agents/{id}/run` or memory ingestion.
 
 **Example with cURL:**
 

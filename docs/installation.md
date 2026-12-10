@@ -24,7 +24,7 @@ Osaurus for Windows is a free app for Windows 11, from the Microsoft Store. See 
 2. **Open** the downloaded file and drag **Osaurus** into your **Applications** folder.
 3. **Eject** the downloaded disk (click the eject icon next to it in Finder), then open Osaurus. A quick way: press `⌘ Space`, type "Osaurus", and press Return.
 
-Apple has checked and approved Osaurus (it's signed and "notarized"), so it opens without security warnings. The app updates itself when you open it, so you don't need to come back here for new versions.
+Osaurus is Developer ID signed and notarized by Apple. The app checks for updates through Sparkle. To check now, use **Check for Updates** at the bottom of the Settings sidebar.
 
 **Next:** [Quick Start →](/quickstart) walks you through first launch.
 
@@ -39,7 +39,7 @@ brew install --cask osaurus
 This also sets up the `osaurus` command-line tool. Update with `brew upgrade --cask osaurus`. Don't know what Homebrew is? Use the download above; it's the same app.
 
 :::info[Coming from an earlier version?]
-If you used Osaurus before version 1.0, your chats, agents and settings carry over. See [Upgrading from Osaurus Classic](/upgrading) for what changes.
+Osaurus Classic ended at **0.25.34**. Classic offers the stable 1.x upgrade without requiring Beta Updates, and your chats, agents and settings carry over. See [Upgrading from Osaurus Classic](/upgrading).
 :::
 
 ## System requirements
@@ -58,12 +58,16 @@ Each release comes in two downloads. They're the same app; the difference is whe
 
 | Download | Size | Who it's for |
 |---|---|---|
-| **Standard** | ~70 MB | Most people. During setup you download a model or start on [Osaurus Cloud](/glossary#osaurus-cloud). |
-| **Full** | ~4 GB | People who want to chat offline right away. It includes the **Raptor 0.7** model, so setup can skip the download. |
+| **Standard** | ~137 MB | Most people. During setup you can download a model, start on [Osaurus Cloud](/glossary#osaurus-cloud), or connect an AI account. |
+| **Full** | ~3.7 GB | People who want to chat offline without a separate model download. It includes **Raptor 0.7**. |
 
 The full download is [always here](https://huggingface.co/datasets/OsaurusAI/osaurus-releases/resolve/main/Osaurus-full.dmg) and is linked from each [release's notes](https://github.com/osaurus-ai/osaurus/releases/latest). After a full install, future updates are the small standard download.
 
 With the full download, setup skips choosing an AI only when Raptor 0.7 has finished copying and fits comfortably in your Mac's memory. Otherwise you'll see the usual choice.
+
+## Choose an update channel
+
+Open **Settings → General → Updates → Update Channel**. **Stable** is the default and gets tested releases. **Beta** also offers prereleases. **Nightly** offers builds from the main branch as they pass the required checks. Switching channels does not downgrade the app; if you leave Nightly, the installed build stays until the next stable release.
 
 ## Permissions
 
@@ -113,7 +117,7 @@ Removing your data can't be undone. To keep a copy of your chats and memory firs
 | Standard | `Osaurus-<version>.dmg` | Homebrew and in-app updates use this build. |
 | Full | `Osaurus-<version>-full.dmg` | Hosted on Hugging Face; the newest stable one is always `Osaurus-full.dmg`. First launch installs the bundled `OsaurusAI/Raptor-0.7-4B-JANG_6M` into `~/MLXModels`. Onboarding skips Configure AI only when that copy is complete and the model fits comfortably; a tight fit, a copy still in progress, or a deleted bundle still shows it. |
 
-Osaurus is Developer ID signed and notarized by Apple. Updates install automatically through Sparkle when you launch the app. File access for Working Folders uses macOS security-scoped bookmarks.
+Osaurus is Developer ID signed and notarized by Apple. Stable and Beta use the 1.x Sparkle feed; Nightly uses a separate feed. File access for Working Folders uses macOS security-scoped bookmarks.
 
 ### Homebrew details
 
@@ -138,7 +142,7 @@ export OSU_MODELS_DIR=/Volumes/External/MLXModels
 
 ### Verify the CLI
 
-If you installed from the DMG, the easiest way to get the `osaurus` command-line tool on your PATH is **Settings → Server → Command Line Tool → Install CLI**. Then check it from the terminal:
+If you installed from the DMG, the easiest way to get the `osaurus` command-line tool on your PATH is **Settings → Server → Overview → Command Line Tool → Install CLI**. Then check it from the terminal:
 
 ```bash
 osaurus --version

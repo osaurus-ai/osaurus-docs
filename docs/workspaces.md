@@ -63,7 +63,7 @@ Each shared agent shows whether it's **Online** or **Offline** (with when it was
 
 ### Approving a teammate's tool calls
 
-A teammate can't answer your [approval](/glossary#approval) cards. So by default, a tool that needs approval simply fails in their run. To have the run wait for you instead, turn on **Require Approval for Teammate Tool Calls** on each agent you host (on the **Shared agents** tab).
+A teammate can't answer your [approval](/glossary#approval) cards. So by default, a tool that needs approval fails in their run. To have the run wait for you instead, turn on **Require Approval for Teammate Tool Calls** on each agent you host (on the **Shared agents** tab). The agent's **Never Ask** setting for its own chats doesn't bypass this policy.
 
 With it on:
 
@@ -128,10 +128,11 @@ A suspended or inactive workspace pauses invites, shared agents, shared workflow
 The [Orchestrator](/glossary#orchestrator) can hand jobs to teammates' shared agents, just like it does with your own [agents](/agents). (Handing off a job is called [delegation](/glossary#delegation).)
 
 - **Auto-join.** When a workspace's roster loads, every shared agent not hosted on this Mac joins **Settings → Agents → Delegation → Allowed subagents**. Remove one and it stays removed until you add it back. To turn auto-join off for one workspace, use **Let the Orchestrator delegate to shared agents** on its **Shared agents** tab.
-- **Naming.** The Orchestrator calls shared agents `Name@Workspace`. A bare name works while it's unique.
-- **Permission.** **Permission for shared (workspace) agents**, under **Settings → Agents → Delegation**, defaults to **Ask**, because the run leaves your Mac and spends that workspace's credits. One approval card covers every shared agent in a batch and names the agent, owner and workspace.
+- **Naming.** The Orchestrator uses `Name@Workspace` as the `workflow` argument to `run_workflow`. Custom agents can use it for shared agents on their own allowed lists, too. See [Subagents](/subagents).
+- **Permission.** **Permission for shared (workspace) agents**, under **Settings → Agents → Delegation**, defaults to **Ask**, because the run leaves your Mac and spends that workspace's credits. Each hand-off asks on its own card, which names the agent, owner, and workspace. This is separate from the owner's approval for tools during the run.
 - **What the agent sees.** Only the task text. It can't see your [Working Folder](/glossary#working-folder) or chat, so the Orchestrator puts everything it needs into the task.
 - **What comes back.** The final answer, plus small files the agent shared, which appear as [artifact](/glossary#artifact) cards. Larger files stay on the teammate's Mac.
+- **Follow-ups.** The launcher can pass the returned `session_id` as `input.continue` to continue the same session on the host's Mac.
 - **Offline hosts.** If the host can't be reached, the hand-off is refused before anything runs, and the Orchestrator picks another agent or tells you.
 
 ## Leaving a workspace

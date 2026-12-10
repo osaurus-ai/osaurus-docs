@@ -80,7 +80,7 @@ How private the traffic is depends on who's on the other end:
 Either way, your access keys still decide who gets in. Remote Access only carries messages; it doesn't let anyone skip the key.
 
 :::note[Not the same as Anywhere (Beta)]
-Devices & Sync has its own **Anywhere (Beta)** setting, which moves your own chats between your own devices through separate Osaurus servers. It never carries agent traffic, and Remote Access never carries sync.
+[Devices & Sync](/devices) has its own **Anywhere (Beta)** setting. It connects your paired devices, including when your iPhone uses an agent or workflow on your Mac. It uses separate discovery and relay servers and doesn't give your agent a public address. Remote Access doesn't carry sync.
 :::
 
 ## When Remote Access is useful

@@ -6,30 +6,42 @@ description: Have Osaurus read replies out loud — privately on your Mac, or th
 
 # Text-to-Speech
 
-Osaurus can read replies out loud, so you can listen instead of reading. Click the speaker button on any reply, or let an agent speak on its own. Speech starts right away, before the whole reply is ready. By default it runs privately on your Mac after a one-time download of about 700 MB.
+Osaurus can read replies out loud, so you can listen instead of reading. Click the speaker button on an assistant reply, or let an agent speak on its own. The on-device engines can start before the full reply is ready. The default engine runs privately on your Mac after a one-time download of about 530 MB.
 
 ## Get started
 
 1. Open **Settings** (the gear icon at the bottom of the strip on the left edge of the window, or `⌘ ,`) → **Voice** → **Text to Speech**.
 2. Turn on **Enable Text-to-Speech**.
-3. On the **PocketTTS Model** card, click **Download** (about 700 MB, once).
+3. On the **PocketTTS Model** card, click **Download** (about 530 MB, once).
 4. In the **Voice** section, pick a voice and adjust **Temperature** (how varied the delivery sounds). The default voice is **alba**.
 5. Type some text under **Preview** and play it to hear how it sounds.
 
 Now click the speaker button on any reply to hear it.
 
-The voice model loads the first time Osaurus speaks, so the very first reply can take a moment to start. To load it ahead of time, click **Load Now** on the **PocketTTS Model** card; it shows **Ready** when it's loaded. If your Mac runs low on memory, Osaurus may unload a voice model that isn't being used, and it loads again the next time it's needed.
+The voice model loads on first use, so the first reply can take a moment to start. If you've already downloaded an on-device model, click **Load Now** on its model card to load it ahead of time. **Ready** means it's loaded. Under critical memory pressure, Osaurus may unload an idle voice model and load it again on demand.
 
 ## Choosing where the voice comes from
 
-Osaurus has two speech engines. Switch between them under **Advanced → Engine** on the Text to Speech page.
+Switch speech engines under **Advanced → Engine** on the Text to Speech page.
 
 | Engine | Best for | What you need |
 |---|---|---|
-| **On-Device (PocketTTS)** | Privacy and simplicity | A one-time ~700 MB download. English only. |
+| **On-Device (PocketTTS)** | English and a simple setup | A one-time ~530 MB download |
+| **On-Device (Kokoro)** | More languages without sending text off your Mac | A separate Kokoro-82M download per language and runtime |
 | **OpenAI-Compatible Server** | More voices and other languages, or sharing one speech service on your network | A speech server you run yourself, or an online service |
 
-**On-Device (PocketTTS)** is the default. Everything happens on your Mac, and nothing you hear is sent anywhere.
+**On-Device (PocketTTS)** is the default. Both on-device engines work offline after their downloads. A remote server receives the text it is asked to read.
+
+### Using Kokoro on your Mac
+
+1. Choose **On-Device (Kokoro)** under **Advanced → Engine**.
+2. In **Kokoro Model**, pick a **Language**: English, Mandarin Chinese, Japanese, Spanish, or French. Each is a separate download, about 85–500 MB depending on the pack.
+3. Pick **Standard** for the full selection of voices. **Fast (v3)** synthesizes faster with only the language's native voices, and is available for English, Mandarin, and Japanese. Spanish and French use Standard.
+4. Click **Download**, then choose **Voice** and **Speed** (0.5×–2×) and try **Preview**. The English default voice is **Heart**. If your current voice isn't in the pack you switch to, Osaurus uses the new pack's default.
+
+Kokoro starts playback after synthesizing the first chunk of text. On macOS 26.4 and 26.5, the model card warns about a Core ML bug that can quit Osaurus while Kokoro speaks. Update to macOS 26.6 or later to fix it, or use PocketTTS.
+
+On either on-device model card, use **Cancel** to stop a download or load. **Downloads** shows disk usage when files are present. **Delete Kokoro Downloads** removes all Kokoro languages, voices, and dictionaries; **Delete Model** removes PocketTTS.
 
 ## Using a speech server
 
@@ -45,8 +57,8 @@ If you want more voices or other languages, you can connect Osaurus to a separat
 
 ## Troubleshooting
 
-- **The speaker button opens settings instead of speaking.** The on-device voice model isn't downloaded yet. Download it on the **PocketTTS Model** card.
-- **The first reply takes a while to start speaking.** The voice model is loading. Click **Load Now** on the **PocketTTS Model** card to load it before you need it.
+- **The speaker button opens settings instead of speaking.** Download the model on the **PocketTTS Model** or **Kokoro Model** card, whichever engine you're using.
+- **The first reply takes a while to start speaking.** The voice model is loading. Click **Load Now** on its model card to load it before you need it.
 - **The speaker icon flips back with no sound.** Playback failed. The error appears in **Settings → Voice → Text to Speech**.
 - **"Server sent WAV audio in an unsupported format".** Your speech server is sending audio Osaurus can't play. See Under the hood.
 - **Voices sound too fast, too slow, or robotic.** Check the **Speed** slider first, then click **Test Connection**.
@@ -57,7 +69,7 @@ If you want more voices or other languages, you can connect Osaurus to a separat
 
 ### The `speak` tool
 
-Agents can read text aloud with the `speak` tool. Audio streams as it's synthesized.
+Enable **Speak Tool** in an agent's **Abilities** to let it read text aloud with `speak`. When the agent has **Auto Speak** on, its **Voice** picker lists the current engine's voices. An agent voice unavailable on that engine falls back to the global voice.
 
 ### PocketTTS
 

@@ -6,7 +6,7 @@ description: How Osaurus stores data on disk — plaintext by default with FileV
 
 # Storage & Encryption
 
-Osaurus stores your local data — chats, memory, methods, tool indexes, plugin databases, the activity log, file history, and large attachments — under `~/.osaurus/`. Since 0.21.0, data is stored as **plaintext SQLite by default**, protected at rest by macOS **FileVault**. Whole-database **SQLCipher encryption is an explicit opt-in** in **Settings → Privacy & Security → Data & Storage**. Chats are the exception: they live in the osaurus-sync store, which is end-to-end encrypted for [Devices & Sync](/devices) and has its own keys.
+Osaurus stores your local data — chats, memory, methods, tool indexes, plugin databases, the activity log, file history, and large attachments — under `~/.osaurus/` in the Default Instance. Local databases use **plaintext SQLite by default**, protected at rest when macOS **FileVault** is enabled. **SQLCipher encryption is an explicit opt-in** in **Settings → Privacy & Security → Data & Storage**. Chats are the exception: they live in the separately encrypted osaurus-sync store, with its own keys for [Devices & Sync](/devices). Neither storage setting controls [Cloud Encryption](/cloud-encryption) for hosted chat inference.
 
 :::tip[Looking for the user-friendly version?]
 This page is the technical reference. For a plain-language overview of how Osaurus protects your data, start at [Security & Privacy](/security).
@@ -15,7 +15,7 @@ This page is the technical reference. For a plain-language overview of how Osaur
 ## TL;DR
 
 - **Plaintext by default.** FileVault already encrypts the whole disk at rest, so your data is protected when the Mac is off or logged out — without an app-managed key that can go missing.
-- **Encryption is opt-in.** Turn on **Settings → Privacy & Security → Data & Storage → Encrypt Local Data at Rest (SQLCipher)** to encrypt every database with a 32-byte key in your macOS Keychain.
+- **Encryption is opt-in.** Turn on **Settings → Privacy & Security → Data & Storage → Encrypt Local Data at Rest (SQLCipher)** to encrypt the eligible databases and files below with a 32-byte key in your macOS Keychain.
 - **Upgrades migrate automatically.** If you're coming from a version with always-on encryption, first launch decrypts to plaintext when FileVault is on, or keeps your data encrypted when FileVault is off. No prompt; you can flip the choice later in Settings.
 - **Back up before risky operations.** Use **Data & Storage → Backup & Key → Export Plaintext Backup** before reinstalling macOS, migrating Macs, or rotating the key.
 - **Chats have a second way back.** If this Mac's keys are lost, synced chats can be recovered with your sync phrase or another device. Everything else on this page uses the per-device storage key.
@@ -68,7 +68,13 @@ In the default plaintext mode the key is never read, so a stale or missing Keych
 | Self-scheduling slots | SQLite | SQLCipher | `~/.osaurus/scheduler.sqlite` |
 | Agent channel messages | SQLite | SQLCipher | `~/.osaurus/agent-channels/messages.sqlite` |
 | Activity log (Insights) | SQLite | SQLCipher | `~/.osaurus/activity/activity.sqlite` |
+| Knowledge index and write log | SQLite | SQLCipher | `~/.osaurus/knowledge/knowledge.sqlite` and `~/.osaurus/knowledge/write_log.sqlite` |
+| File history metadata | SQLite | SQLCipher | `~/.osaurus/file-history/history.sqlite` |
+| Workflow runs | SQLite | SQLCipher | `~/.osaurus/workflows/runs.sqlite` |
+| Task history and automation runs | SQLite | SQLCipher | `~/.osaurus/tasks/tasks.sqlite` and `~/.osaurus/events/runs.sqlite` |
+| Configuration history | SQLite | SQLCipher | `~/.osaurus/config/history.sqlite` |
 | Large chat attachments (cache) | Plaintext blob | AES-GCM (`.osec`) | `~/.osaurus/chat-history/blobs/{sha256}` |
+| Per-session state that doesn't sync | Plaintext files | AES-GCM (`.osec`) | `~/.osaurus/sync-local/` (except the raw `legacy-import.json` ledger) |
 
 **Conversations.** Chats live in the osaurus-sync core's data directory, whether or not you've linked another device. On first launch the old `chat-history/history.sqlite` is imported once and then kept read-only as a backup. The SQLCipher toggle doesn't apply to the sync store; it has its own device key, account secret, and database key in this Mac's Keychain, recoverable from your sync phrase (see [Sync store keys](#sync-store-keys)). Per-session state that never syncs, such as folder bookmarks and tool step logs, is in `~/.osaurus/sync-local/`.
 
@@ -104,7 +110,7 @@ The choice is persisted in the posture marker and honored on every later launch.
 
 ### How conversion works
 
-For each database whose detected format differs from the desired mode, Osaurus exports it into a temporary file in the target format (via SQLCipher's `sqlcipher_export`), syncs it, and atomically replaces the original. New opens are parked on a gate while handles are closed, and reopened after conversion. Attachment blobs convert alongside the databases.
+For each database whose detected format differs from the desired mode, Osaurus exports it into a temporary file in the target format (via SQLCipher's `sqlcipher_export`), preserves its schema version and application ID, syncs it, and atomically replaces the original. New opens wait while handles are closed. Attachment blobs and eligible files in `sync-local/` convert alongside the databases. Enabling encryption checks that the key is available before changing the policy; missing keys and conversion failures are reported.
 
 The process is **idempotent and crash-safe**: because opening is detection-first, a partially converged tree recovers on the next launch — each file is opened according to what it actually is on disk.
 
@@ -115,7 +121,7 @@ Convergence **never auto-deletes data**. If a store can't be opened — almost a
 - **Memory → Diagnostics** shows the real cause for the memory database, with inline **Retry** and **Reset**
 - **Privacy & Security → Data & Storage** shows a **Stores Needing Attention** panel listing every degraded store with its cause and the same actions
 
-**Retry** re-attempts the open (for example, after you restore the Keychain key). **Reset** moves the unreadable file to `~/.osaurus/quarantine/` — **moved, never deleted** — and recreates an empty store so the feature works again. If you later recover the key, you can still export the old data from the quarantined copy.
+**Retry** re-attempts the open (for example, after you restore the Keychain key). For a degraded SQLCipher store, **Reset** moves the unreadable file to `~/.osaurus/quarantine/` and recreates an empty store. If you later recover the key, you can still export the old data from the quarantined copy. The separate conversation store has different recovery rules below.
 
 ### Sync store keys
 
@@ -124,6 +130,8 @@ The chat store is sealed with sync keys kept in this Mac's Keychain, separate fr
 - the sync recovery phrase (or your Osaurus recovery phrase, once the two are linked)
 - another linked device that still has the chats (link this Mac again)
 - **Unlock With My Osaurus Recovery Phrase**, when a linked Osaurus ID is still in iCloud Keychain
+
+Resetting the conversation store removes this Mac's local copies and sync keys so it can pair again as a new device. Conversations that exist only on this Mac are lost if you reset it.
 
 Memory, file history, tool and automation databases, and the pre-sync chat backup use the per-device storage key instead, which a phrase can't recover. Export a plaintext backup before reinstalling macOS. See [Devices & Sync](/devices).
 
@@ -153,7 +161,7 @@ If you want the DEK reproducible across devices via the iCloud-synced [Identity 
 
 | Operation | Effect |
 |---|---|
-| Rotate | Generate a fresh key and re-key every database in place |
+| Rotate | Stage a fresh Keychain key, re-key encrypted stores, then promote the new key. Failures are rolled back; an interrupted rotation is recovered on launch |
 | Wipe cache | Clear the in-process key cache; the Keychain entry remains |
 | Reset for wipe | Delete the Keychain key, salt, and sidecar. **Irreversible without the original key or a plaintext backup.** |
 
@@ -161,10 +169,10 @@ If you want the DEK reproducible across devices via the iCloud-synced [Identity 
 
 Open Settings (the gear icon at the bottom of the left navigation rail, or `⌘ ,`) → **Privacy & Security** → **Data & Storage**. The Data Collection consent switches and the Activity Log settings are on the **Privacy & Security** page itself. The panel reflects the **detected on-disk reality** (plaintext, encrypted, or mixed), not a flag guess.
 
-- **Encrypt Local Data at Rest (SQLCipher)** — the opt-in toggle, off by default. Turning it on shows a confirmation explaining the key-loss risk, then converts every database and attachment with progress. Turning it off runs the inverse.
+- **Encrypt Local Data at Rest (SQLCipher)** — the opt-in toggle, off by default. Turning it on shows a confirmation explaining the key-loss risk, then converts eligible databases and files with progress. Turning it off runs the inverse.
 - **Trade-offs panel** — a plain-language summary of the FileVault reliance and key-loss risk, including your machine's **live FileVault status**, so the recommendation reflects whether your disk is actually encrypted at rest.
-- **Backup & Key → Export Plaintext Backup** — writes a plaintext copy of every database, attachment, and config to a folder you pick. Decrypts on the way out in encrypted mode; copies as-is in plaintext mode. Never changes anything on disk. Use it **before** reinstalling macOS, migrating Macs, rotating the key, or wiping state.
-- **Backup & Key → Rotate Storage Key** — shown only in encrypted mode. Generates a fresh key and re-keys every database in place.
+- **Backup & Key → Export Plaintext Backup** — exports eligible databases, attachments, configuration, and accessible conversations to a folder you pick, decrypting the copies as needed. It doesn't change the originals. Use it **before** reinstalling macOS, migrating Macs, rotating the key, or wiping state.
+- **Backup & Key → Rotate Storage Key** — shown only in encrypted mode. Generates a fresh key and re-keys the encrypted stores.
 - **Stores Needing Attention** — appears only when a store failed to open this session. See [Recovery](#recovery).
 - **File History** — see below.
 
@@ -221,19 +229,19 @@ State persists in `~/.osaurus/.storage-maintenance.json` so the cadence survives
 | `~/.osaurus/activity/activity.sqlite` | Insights activity log (plus `activity.head` chain-head sidecar) |
 | `~/.osaurus/file-history/` | Per-chat file change snapshots behind Revert / `file_undo` |
 
-Each database is SQLite by default, or SQLCipher when encryption is on. When encryption is on, the key lives in the macOS Keychain, **not** in `~/.osaurus/`.
+Databases covered by the storage setting use SQLite by default or SQLCipher when encryption is on. When encryption is on, the key lives in the macOS Keychain, **not** in `~/.osaurus/`.
 
-## Spaces
+## Instances {/* #spaces */}
 
-A Space is a separate Osaurus environment on the same Mac, with its own chats, agents, settings, setup state, and saved keys. Manage them from the Dock: right-click the Osaurus icon → **Space:** (followed by the current Space's name) → **New Space…**, **Rename This Space…**, **Reset This Space…**, **Delete Space**, or **Show Space in Finder**. Switching, creating, resetting, or deleting the current Space restarts Osaurus; only one runs at a time.
+An **Instance** is a separate Osaurus environment on the same Mac, with its own chats, agents, settings, setup state, and saved keys. Instances were called Spaces in older releases; Spaces now refers to the widget boards in the main window. To manage Instances, right-click the Osaurus Dock icon → **Instance:** (followed by the current Instance's name) → **New Instance…**, **Rename This Instance…**, **Reset This Instance…**, **Delete Instance**, or **Show Instance in Finder**. Switching, creating, resetting, or deleting the current Instance restarts Osaurus; only one runs at a time.
 
-| | Default Space | Other Spaces |
+| | Default Instance | Other Instances |
 |---|---|---|
-| Data folder | `~/.osaurus/` | `~/.osaurus-spaces/<id>/data/` |
+| Data folder | `~/.osaurus/` | `~/.osaurus-instances/<id>/data/` (existing `~/.osaurus-spaces/` directories stay where they are) |
 | Keychain entries (identity, sign-in, Sync, API keys) | Its own; can sync through iCloud Keychain | Its own; stay on this Mac, never sync through iCloud |
 | Can be renamed or deleted | No | Yes |
 
-Shared across all Spaces: local models in `~/MLXModels/`, the Hugging Face download cache, macOS permissions, update settings, and the app language. Every path on this page is relative to the current Space's data folder. A Factory Reset inside a non-Default Space resets only that Space.
+Shared across all Instances: local models in `~/MLXModels/`, the Hugging Face download cache, macOS permissions, update settings, and the app language. Paths shown under `~/.osaurus/` are relative to the current Instance's data folder. A Factory Reset inside a non-Default Instance resets only that Instance.
 
 ## Limitations
 

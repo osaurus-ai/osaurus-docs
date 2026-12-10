@@ -6,7 +6,7 @@ description: Keep your chats on all your Macs and use your Mac's agents from you
 
 # Devices & Sync
 
-**Devices** links your own Macs and your iPhone. Your chats show up on every one of them, and your iPhone can use the agents on your Mac. It's [end-to-end encrypted](/glossary#end-to-end-encryption), so only your devices can read what syncs, and there's no account or password to create.
+**Devices** links your own Macs and your iPhone. Eligible chats show up across your devices, and your iPhone can use your Mac's agents and workflows. It's [end-to-end encrypted](/glossary#end-to-end-encryption), so only your devices can read what syncs, and there's no account or password to create.
 
 Picture it: you start a chat on your MacBook at the office and pick it up on your iMac at home, right where you left off. On the train, you open the Osaurus iPhone app and ask Planner what's on tomorrow. Planner still runs on your Mac, with your Mac's calendar and models. The phone just sends the question and shows the answer.
 
@@ -18,10 +18,10 @@ Start on a Mac that already has your agents and chats.
 
 1. Open Settings: click the gear icon at the bottom of the narrow strip on the left edge of the window, or press ⌘,.
 2. Under **Sharing**, choose **Devices**.
-3. Click **Add a Device**, then **Show Code**. Confirm with Touch ID or your password. The code works for 5 minutes.
+3. Click **Add Device → Add iPhone or iPad → A QR Code to Scan** to show the QR code and pairing link, even if you're adding another Mac. Confirm with Touch ID or your password. The code works for 5 minutes.
 4. On the new device:
-   - **iPhone:** open the Osaurus app and scan the code.
-   - **Another Mac:** copy the pairing link from the first Mac. On the second Mac, open **Settings → Sharing → Devices**, click **Join Another Device**, then **Join…**, and paste the link. Osaurus asks you to confirm, because this Mac's chats move into the other device's account.
+   - **iPhone:** open the Osaurus app and scan the code, or choose **Paste Link from Mac** in the phone app.
+   - **Another Mac:** copy the pairing link from the first Mac. On the second Mac, open **Settings → Sharing → Devices → Add Device → Join Another Device**, paste the link and click **Join**. Osaurus asks you to confirm, because this Mac's chats move into the other device's account.
 5. Both devices now show **Check the Number** with six digits. Look at both screens. If the numbers are the same, choose **Numbers Match** on both. If they're different, choose **They're Different** to stop.
 
 The new device appears in the **Devices** list. Your chats start copying across, newest first.
@@ -40,6 +40,8 @@ Paste only a link you can see on your own device's screen. Someone who sends you
 
 Agents' settings, [memory](/glossary#memory), tools and files never copy. Your other devices send their messages to the Mac that runs the agent.
 
+To pause sending and receiving chats without signing out, turn off **Sync Chats** under **Settings** on the Devices page.
+
 ## Use your agents from another device
 
 With **Run Agents for My Other Devices** on (the default), each Mac lists its agents in the chat sidebar of your other devices, under **On** *that Mac's name*. Pick one and chat as usual. The agent runs on its own Mac, with that Mac's models, tools, memory and files. That Mac needs to be awake with Osaurus open.
@@ -53,9 +55,11 @@ Every custom agent is listed this way. Built-in agents aren't, except that your 
 - **Same Network** (the default): devices sync only when they're on the same Wi-Fi or network. Nothing goes through the internet.
 - **Anywhere (Beta)**: devices also find each other over the internet, through Osaurus servers. What passes through is encrypted end to end, so the servers can't read it.
 
-Each device on the list says whether it's **Connected directly** or **Connected through a relay server**. Both sync normally; the relay is just a little slower.
+Each device on the list says whether it's **Connected directly** or **Connected through a relay server**. In Anywhere mode, if the devices can't connect directly, a relay forwards the encrypted traffic. Osaurus 1.0.20 bundles the four Iroh Services relays, so Anywhere can use the bundled server list when there isn't a valid downloaded copy.
 
 The first time an iPhone joins, your Mac asks once whether to turn on **Anywhere (Beta)**, so the phone works away from home. **Not Now** keeps **Same Network**. Every device needs the same setting.
+
+Anywhere may report connection metrics to Iroh Services if you have agreed to **Share Anonymous Usage Data**. These metrics describe connections and timing, not your chats, files, or device names. You can turn sharing off without turning Sync off. See [Telemetry](/telemetry#sync-connection-metrics).
 
 ## Your iPhone
 
@@ -63,7 +67,8 @@ The first time an iPhone joins, your Mac asks once whether to turn on **Anywhere
 - **Secrets on the phone.** When a run needs a password or key, the iPhone asks for it and sends it, encrypted, to that Mac only. It's never written into your synced chats.
 - **Things waiting for you.** Approvals, agent questions, workflow forms and other items in **Inbox → Needs You** reach your iPhone when **Settings → General → Notifications** includes **iPhone** for that kind of item. Answering on one device clears it on the other.
 - **Manage agents.** The iPhone can create agents, change their settings and tools, change the default model, and delete agents on a Mac.
-- **Keep Mac Awake for iPhone** (under **iPhone** on the Devices page) stops your Mac from going to sleep on its own while an iPhone is in your account. Closing a MacBook lid still puts it to sleep.
+- **Use and build workflows.** Run workflows on the Mac, see their progress and results, answer supported forms or approvals, and open run files. In a compatible app, you can also [build, test, edit, fix or publish workflows from the phone](/workflows-build#build-from-your-iphone). The work still runs on your Mac.
+- **Keep Mac Awake for iPhone** (under **Settings** on the Devices page) stops your Mac from going to sleep on its own while an iPhone is in your account. Closing a MacBook lid or choosing Sleep still puts it to sleep.
 - **Continue iPhone Chats on This Mac** brings a chat you had on your phone to the front when you come back to the Mac.
 
 ## Your recovery phrase
@@ -97,9 +102,9 @@ Osaurus no longer announces your agents on the local network. Nothing else on yo
 
 ## iPhone app without Sync
 
-For one release, an older Osaurus iPhone app that doesn't offer Sync can still pair the old way, with a 6-digit code. Open **Settings → Sharing → Devices → Mobile** and click **Generate 6-Digit Code**. That page also has **Your iPhone** with **Unpair**, **Remote Access for This iPhone**, and **Keep Mac Awake for This iPhone**.
+An older Osaurus iPhone app that asks you to type a code can still pair on the same network with **Settings → Sharing → Devices → Add Device → Add iPhone or iPad → A 6-Digit Code to Enter**. Search Settings for **Mobile** to manage or unpair a phone that used this older method.
 
-Once an iPhone joins with **Add a Device**, your Mac turns the 6-digit pairing off and the older app is asked to update.
+Once an iPhone joins using the Sync QR code, your Mac turns the 6-digit pairing off and the older app is asked to update.
 
 ## Troubleshooting
 
@@ -140,7 +145,9 @@ On first launch with sync, chats from the old `~/.osaurus/chat-history/` databas
 
 ### Servers
 
-**Anywhere (Beta)** uses relays in four regions (US East, US West, Europe and Asia) and a discovery server at `dns.sync.osaurus.ai`. The list is fetched from `https://osaurus.ai/sync/network.json`. Osaurus runs the discovery server. The relays are Osaurus's project on [Iroh Services](https://services.iroh.computer), run by number0, the makers of the iroh networking library: `*.relay.iroh-svc.com`. A relay forwards encrypted traffic it can't read, so it sees device ids, IP addresses and traffic timing, never conversations. These servers carry only your own devices' sync. They're separate from the agent relay (`*.agent.osaurus.ai`) used by [Remote Access](/remote-access) and [Workspaces](/workspaces); neither carries the other's traffic.
+**Anywhere (Beta)** uses relays in four regions (US East, US West, Europe and Asia) and a discovery server at `dns.sync.osaurus.ai`. Osaurus fetches `https://osaurus.ai/sync/network.json`, keeps the last valid list, and uses the bundled list when the cached copy is missing or invalid. A new list takes effect when the sync core next opens. Devices using different discovery servers can't find each other over the internet, though they can still sync on the same local network.
+
+Osaurus runs the discovery server. The relays (`*.relay.iroh-svc.com`) are Osaurus's project on [Iroh Services](https://services.iroh.computer), run by number0. A relay forwards encrypted traffic it can't read; it can see device IDs, IP addresses and traffic timing, never conversation content. This path carries your own devices' sync traffic, including Mac-hosted runs for those devices. It's separate from the agent relay (`*.agent.osaurus.ai`) used by [Remote Access](/remote-access) and [Workspaces](/workspaces).
 
 ### Recovery phrase and removal
 
@@ -154,7 +161,7 @@ When you chat with an agent **On** another Mac, that Mac runs the turn and strea
 
 ### The retired 6-digit pairing
 
-The legacy iPhone pairing used a SPAKE2 exchange keyed by the 6-digit code (`POST /pair/code`, `POST /pair/confirm`). It stays for one release under **Devices → Mobile**. Once an iPhone joins with **Add a Device**, the Mac revokes the old phone key, turns off the Remote Access that pairing turned on (Remote Access you enabled for a workspace, a guest link or a webhook stays on), and `/pair/*` answers `410 update_required`. The older LAN routes `GET /pair/challenge` and `POST /pair` are gone, along with per-agent Bonjour advertising.
+The legacy iPhone pairing used a SPAKE2 exchange keyed by the 6-digit code (`POST /pair/code`, `POST /pair/confirm`). Once an iPhone joins over Sync, the Mac revokes the old phone key, turns off the Remote Access that pairing turned on (Remote Access you enabled for a workspace, a guest link or a webhook stays on), and `/pair/*` answers `410 update_required`. The older LAN routes `GET /pair/challenge` and `POST /pair` are gone, along with per-agent Bonjour advertising.
 
 ---
 

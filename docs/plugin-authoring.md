@@ -490,7 +490,7 @@ The [osaurus-emacs](https://github.com/osaurus-ai/osaurus-emacs) plugin is a rea
 
 - Check code signature: `codesign -v libMyPlugin.dylib`
 - Verify manifest.json is valid JSON
-- Check the plugin card's error, then **Settings → Developer Tools → Insights**: pick the **Tools** scope for **Plugin call** rows, and enable **Filter → Show plugin console logs** to see **Plugin log** lines. Retry from the plugin detail page.
+- Check the plugin card's error, then open **Insights** from the navigation rail: pick the **Tools** scope for **Plugin call** rows, and enable **Filter → Show plugin console logs** to see **Plugin log** lines. Retry from the plugin detail page.
 
 ### Plugin shows "Built into Osaurus"
 

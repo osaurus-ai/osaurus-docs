@@ -321,25 +321,9 @@ resp = requests.post(
 
 ### Agent attribution (`X-Osaurus-Agent-Id`)
 
-Add the header to a chat completion request to attribute the session — chat history and memory *recording* group under that agent. Note that `/v1/chat/completions` is a passthrough: memory is **not** injected into the prompt on this path. For memory-enriched requests, use `POST /agents/{id}/run`.
+Raw `/v1/chat/completions` calls don't use or record agent memory and aren't saved as chats. `X-Osaurus-Agent-Id` is checked against an agent-scoped key; it doesn't enable agent context. Use `GET /agents` to find an agent UUID and `POST /agents/{id}/run` to run with that agent's memory. Omit `model` to use the agent's configured model; a locked agent refuses a different one.
 
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="http://127.0.0.1:1337/v1",
-    api_key="osaurus",
-    # Use an agent UUID from GET /agents
-    default_headers={"X-Osaurus-Agent-Id": "9A2B4C6D-1122-3344-5566-77889900AABB"},
-)
-
-response = client.chat.completions.create(
-    model="gemma-4-e2b-it-4bit",
-    messages=[{"role": "user", "content": "What did we talk about last week?"}],
-)
-```
-
-Use a real agent UUID from `GET /agents`. When the header is missing, the request runs without agent attribution. [Memory →](/memory)
+To see what memory a query would recall without running inference, use the owner-only [`POST /memory/context`](/api#post-memorycontext). [Memory →](/memory)
 
 ### Bulk memory ingestion
 
@@ -348,20 +332,23 @@ Seeding memory from existing chat logs:
 ```python
 import requests
 
-requests.post(
+response = requests.post(
     "http://127.0.0.1:1337/memory/ingest",
+    timeout=300,
     json={
-        "agent_id": "my-agent",
+        "agent_id": "9A2B4C6D-1122-3344-5566-77889900AABB",  # From GET /agents
         "conversation_id": "old-session-1",
         "turns": [
             {"user": "I'm Alice, I work at Acme.", "assistant": "Got it, Alice."},
             {"user": "I prefer Python over JS.", "assistant": "Noted."},
         ],
     },
-).json()
+)
+response.raise_for_status()
+print(response.json())
 ```
 
-Distillation flushes immediately at the end of the batch, so the next chat can reference the imported context right away.
+The endpoint waits for distillation unless `skip_extraction` is set. Check the `distillation` field before assuming an episode is ready to recall; `status: "ok"` alone only confirms the turns were written. [Memory API →](/api#memory-api)
 
 ### Structured JSON output (local models)
 

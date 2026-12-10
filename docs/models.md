@@ -12,10 +12,10 @@ All you need is a Mac with [Apple Silicon](/glossary#apple-silicon) (M1 or later
 
 ## Get started
 
-The quickest way to start is to download a [local model](/glossary#local-model). It runs on your Mac, works offline, and nothing you type leaves your computer.
+The quickest way to start is to download a [local model](/glossary#local-model). The model runs on your Mac and can answer offline. Tools that contact outside services, such as [Web Search](/web-search), are separate from the model.
 
 1. Open **Settings** (the gear icon at the bottom of the narrow strip on the left edge of the window, or press `⌘ ,`) → **Local Models**.
-2. Browse the list, or type a name in the search field. **All**, **On This Mac**, and **Available** narrow the list, and **Fits This Mac** tells you whether a model suits your Mac.
+2. Open **Chat** and browse or search. The catalog starts on **On This Mac** if you have models of that kind, or **Available** if you don't. It remembers your filter. **All** shows both, and **Fits This Mac** tells you whether a model suits your Mac.
 3. Click **Download** on a model's row. You can pause and resume.
 4. In a chat, click the model pill in the message box and pick your new model.
 
@@ -35,7 +35,7 @@ Not sure which to pick? Start with **Raptor 0.7 4B**, or ask the [Orchestrator](
 Click the model pill in the chat message box. You'll see a **Provider** column and a **Model** column:
 
 - Your installed **Local** models come first.
-- Next is **Osaurus Cloud** — hosted models from [Osaurus Router](/osaurus-router), paid for with [credits](/glossary#credits).
+- Next is **Osaurus Cloud** — hosted models from [Osaurus Router](/osaurus-router), paid for with [credits](/glossary#credits). The **Encrypted** group comes first and its models carry a lock. A lock marks a model that supports [end-to-end encrypted cloud chat](/cloud-encryption); the chat's **Encrypted** indicator reports when that route is in use and tells you if a turn fell back to the standard route.
 - Then any cloud providers you've connected.
 
 If you haven't set up Local or Osaurus Cloud yet, they still appear with an **Explore** button. For Local, it opens model downloads in Settings. For Osaurus Cloud, it opens the Cloud model browser.
@@ -51,7 +51,7 @@ Some models have extra settings. When you select one, a third column appears. If
 - **Speculative Decoding** — a speed-up some local models support: **Off (AR)** or **On (Adaptive)** (see [Under the hood](#speculative-decoding)).
 - Any other on/off switches the model offers.
 
-Each option shows your saved choice or the model's default. Click **Reset to default** to undo a change. The card stays open while you choose; click outside it or press Escape to close it.
+Each option shows the chat's choice or its inherited default. **Reset to default** clears the chat override. For thinking and effort, use **Make default for …** in the footer to save the choice for future chats. The footer names the model or agent that will get the default. **Restore built-in** removes a saved model default. When an agent switches models, **Off** and matching efforts carry over when supported; choices with no equivalent are cleared. The card stays open while you choose; click outside it or press Escape to close it.
 
 ## Local models (MLX)
 
@@ -59,7 +59,7 @@ Local models run on your Mac using [MLX](/glossary#mlx), Apple's technology for 
 
 ### Downloading
 
-1. Open **Settings → Local Models**. The page opens on **Language** models; the other kinds (**Image**, **Speech**, **Privacy Detection**, and **AppleScript**) are tabs at the top.
+1. Open **Settings → Local Models**. The tabs are **Chat**, **Image**, **Speech**, **Search & Memory**, **Privacy Detection**, and **Computer Use**. **Speech** is for speech-to-text; spoken replies have their own downloads under [Voice → Text to Speech](/text-to-speech). Older dedicated AppleScript bundles are marked **Retired** and are no longer used.
 2. Browse or search the list.
 3. Click **Download** on a model's row.
 4. Watch its progress in the row.
@@ -74,10 +74,10 @@ The free-space figure on the Local Models page matches what Finder shows, includ
 
 Setup offers one local model, on every Mac: **Raptor 0.7 4B**. It's Osaurus's own model, built for agents, tools, and workflows, and it needs about 3.7 GB of disk space.
 
-Osaurus comes in two downloads:
+Osaurus comes in two [download sizes](/installation#pick-a-build):
 
-- The **standard** download is about 70 MB. If you choose to keep things on your Mac during setup, it downloads Raptor 0.7 for you.
-- The **full** download is about 4 GB and has Raptor 0.7 built in. The first launch installs it for you, and setup skips the model step when Raptor fits comfortably on your Mac. Later app updates use the small download.
+- The **standard** download fetches Raptor 0.7 during setup if you choose to keep things on your Mac.
+- The **full** download includes Raptor 0.7. The first launch installs it for you, and setup skips the model step when Raptor fits comfortably on your Mac. Later updates use the standard download.
 
 If you delete Raptor 0.7 from **Local Models → On This Mac**, it's gone from that install. Download it again from the list if you want it back. The older Raptor 0.6 and Raptor v0.5 are no longer listed, but copies you already have still work.
 
@@ -98,6 +98,8 @@ Osaurus keeps its own [collection of tuned models on Hugging Face](https://huggi
 
 **The wider catalog** includes Gemma 4 (Google's models that take pictures, video, and audio), Ornith 1.5, Nanbeige 4.2, Qwen 3.6, LFM2.5 (Liquid AI), Nemotron-3, ZAYA1, Poolside Laguna, MiniMax, and more from the OsaurusAI collection. Each row shows the size and what the model can do, and families with several compressed versions have a **Versions** picker.
 
+The 1.0.20 runtime also supports compatible bundles from families such as **Inkling 2**, **Bonsai 2.5**, **ERNIE 5.5 Flash**, **Holo4**, **Hy4 Flash**, **Ling 3.2 Air**, and **Qwen4 35B-A3B**. Runtime support doesn't mean every checkpoint is a catalog download or has every feature. In particular, image input on Inkling 2 and Ling 3.2 requires the vision weights in the installed bundle; check the picker rather than relying on the family name.
+
 **Rule of thumb:** a model's name hints at how it's compressed. Smaller versions use less memory; larger ones give better answers. Pick the `MXFP8` version when your Mac has room, `MXFP4` or `JANGTQ4` as a good middle ground, and the 2-bit `JANGTQ` or low-bit `JANG` versions when memory is tight. The full list of name endings is in [Under the hood](#about-the-quantizations).
 
 ### How much memory does a model need?
@@ -106,7 +108,7 @@ On Apple Silicon, models share your Mac's regular memory (RAM). A rough guide:
 
 - **4-bit** models: about 0.6 GB per billion parameters.
 - **8-bit** models: about 1.2 GB per billion parameters.
-- **Mixture-of-experts models** (names like "35B-A3B"): only a small part of the model works on each word, so a 35B model with 3B active behaves closer to a 3B model in day-to-day memory use.
+- **Mixture-of-experts models** (names like "35B-A3B"): only some weights are active per token. That can reduce compute, but doesn't mean only 3B parameters have to fit in memory. Use the catalog's running-memory estimate for the actual bundle.
 
 For example, `gemma-4-e2b-it-4bit` (2B, 4-bit) needs about 1.5 GB. Pick a size that leaves room for your other apps and for your [Core Model](/glossary#core-model) (the small helper model Osaurus uses in the background).
 
@@ -124,7 +126,7 @@ Open a model's details in **Local Models → On This Mac** to manage it:
 - **Verification needed** appears on older models that were installed before the publisher listed versions. Click **Verify Model** to check the files. Osaurus never assumes an unknown version is current.
 - **Repair** compares your files with Hugging Face and restores any that are missing or changed. Good files are kept. It has the same Pause, Resume, and Cancel controls as a download. Models managed by another app stay managed by that app.
 
-**Automatically Check Model Updates** (in **Settings → Models → Model Defaults → Downloads & Updates**, on by default) checks official OsaurusAI models every six hours and lets you know when an update is out. Turn it off to stop the automatic checks and their notifications; the manual buttons above still work.
+**Automatically Check Model Updates** (in **Settings → Model Defaults → Downloads & Updates**, on by default) checks official OsaurusAI models every six hours and lets you know when an update is out. Turn it off to stop the automatic checks and their notifications; the manual buttons above still work.
 
 These checks only compare version information. They never download or replace a model by themselves, and a matching version doesn't prove your files are untouched. This switch is separate from updating the Osaurus app.
 
@@ -164,6 +166,15 @@ The chat picker hides models Osaurus can't chat with. A model that looks compati
 
 To hide models from other apps, the model pickers in Settings (such as an agent's default model or the Core Model) have a **Source** filter on their Local tab: **Any**, **Osaurus** (models Osaurus manages), or a single other source such as **LM Studio** or **Hugging Face cache**. Only sources you actually have are listed.
 
+### Nearby Macs
+
+Nearby Macs copies model files over Wi-Fi or Ethernet so the receiving Mac can run them locally. It isn't remote inference or [Devices & Sync](/devices) pairing.
+
+1. On the Mac with the model, open **Settings → Local Models → Sources → Nearby Macs**, turn on **Share Models on This Network**, then choose the models under **Shared Models**. Sharing is off by default and nothing is published until you select a model. Shareable rows also offer **Share on This Network**.
+2. On the other Mac, leave **Find Models on Nearby Macs** on (the default). In **Local Models**, select the model kind and use **Nearby** to find shared downloads. Start the download as usual; the row tells you which Mac it's copying from or why it switched to Hugging Face.
+
+Osaurus checks the copied files against Hugging Face digests when it can. A copy vouched for only by the sharing Mac is marked **Not Checked**. If a local transfer is interrupted and Hugging Face can serve the model, Osaurus can reuse complete chunks already copied and verifies the final download.
+
 ## Apple Foundation Models
 
 On macOS 26 (Tahoe) or later, with [Apple Intelligence](/glossary#apple-intelligence) turned on, you can use Apple's built-in model with **nothing to download or set up**. Pick **Foundation** in the chat model picker.
@@ -196,7 +207,6 @@ When you need more power, connect a [provider](/glossary#provider) — a company
 | **DeepSeek** | DeepSeek V-series |
 | **Fireworks AI** | Hosted open models |
 | **MiniMax** | MiniMax M-series models |
-| **Venice AI** | Privacy-focused, uncensored, keeps no data |
 | **AtlasCloud** | DeepSeek, Qwen, GLM, Kimi, and MiniMax under one key |
 | **Azure OpenAI** | OpenAI models on your own Azure account |
 | **OpenRouter** | One key for many providers (`openai/gpt-4o`, `anthropic/claude-3.5-sonnet`, …) |
@@ -206,21 +216,25 @@ When you need more power, connect a [provider](/glossary#provider) — a company
 
 To add one, open **Settings → Providers → Add Provider**. Connect with an API key (stored safely in your Mac's [Keychain](/glossary#keychain), and listed in the [Vault](/vault) under **App Keys**) or sign in through your browser where offered. [Remote Providers →](/remote-providers)
 
+Standard remote provider requests are separate from [end-to-end encrypted Osaurus Cloud chat](/cloud-encryption). A provider API key, HTTPS, or a connected account alone does not make a route end-to-end encrypted.
+
 Your agents' memory carries over when you switch. Moving from a local Gemma model to Claude or GPT-4o doesn't lose anything.
 
 ## Image models
 
-Osaurus can also run local **image models** (Z-Image Turbo, FLUX.1 Schnell, FLUX 3 Image Klein, Qwen-Image 2.1, Ideogram) to create and edit pictures fully offline, upscale them with SeedVR2, plus hosted image and video options from Venice and Osaurus Cloud. Download them from **Settings → Local Models → Image** and set defaults under **Settings → Models → Model Defaults → Images & Video**. [Image & Video →](/image-generation)
+Osaurus can also run local **image models** (Z-Image Turbo, FLUX.1 Schnell, FLUX 3 Image Klein, Qwen-Image 2.1, Ideogram) to create and edit pictures fully offline and upscale them with SeedVR2. Hosted options include Google's Nano Banana 3, Venice, and Osaurus Cloud media. Download local models from **Settings → Local Models → Image** and set defaults under **Settings → Model Defaults → Images & Video**. [Image & Video →](/image-generation)
 
 ## Model Defaults
 
-Osaurus uses a few models behind the scenes. You pick each one in **Settings → Models → Model Defaults**:
+Osaurus uses a few models behind the scenes. You pick each one on the **Model Defaults** page in the **Models** group of Settings:
 
 - **Core Model** — the small helper for background jobs like saving memories, naming chats, and tidying dictation. On macOS 26 and later it's Apple's **Foundation** model unless you change it.
 - **Compaction Model** — summarizes a long chat when it nears the model's limit. Leave it unset to use the chat's own model.
 - **Images & Video** — the default models for making and editing pictures and videos.
 - **Speech-to-Text Model** — the model for [Voice](/voice).
-- **Detection Model** and **AppleScript Model** — for the [Privacy Filter](/privacy-filter) and the [AppleScript helper](/computer-use).
+- **Computer Use Model** — the default for [Computer Use](/computer-use) unless an agent picks its own. Leave it unset to use the agent's chat model.
+- **Search & Memory Model** — the on-device model for memory, knowledge, skill, and tool search. A change applies after restarting Osaurus and rebuilds affected indexes; search uses text matching until each finishes.
+- **Detection Model** — the model for the [Privacy Filter](/privacy-filter).
 - **Downloads & Updates** — **Automatically Check Model Updates**, and a shortcut to **Local Models**.
 
 Each agent can use its own models instead.
@@ -347,7 +361,7 @@ Set how local models stay in memory in **Settings → Server → Server Settings
 | **Strict (One Model)** | Only one local model loaded at a time (default). Switching unloads the previous one. |
 | **Flexible (Multi Model)** | Several models loaded at once. **Needed if your Core Model is local and different from your chat model** — otherwise the two fight over the slot. |
 
-**Model Residency** decides how long a model stays loaded. Models load when you send a request. With **Keep Model Loaded** off (the default), an idle model unloads after **Unload After** (30 seconds by default), or as soon as its last chat window closes; requests in progress finish first. Turn **Keep Model Loaded** on to keep it loaded through idle time and closed windows. See [Inference Runtime](/inference-runtime#idle-residency).
+**Unload Model → Automatic** is the default. A chat model stays loaded while its window is open, up to the **Idle Limit** (one hour by default). It can unload sooner when the last window closes, another model needs the room, or memory pressure turns critical. Models loaded by the API, plugins, or agents don't have an idle limit under Automatic; use **Unload** in the menu bar or choose a fixed **Unload Model** wait. **Load Model While Typing** can start loading into a free slot without displacing another model. See [Inference Runtime](/inference-runtime#idle-residency).
 
 ### Context length
 
@@ -419,5 +433,6 @@ Lowering `max_tokens` also helps with slow generation and memory pressure. [Full
 - [Apple Intelligence](/models/apple-intelligence) — using Apple's built-in model on macOS 26+
 - [Remote Providers](/remote-providers) — connecting cloud providers
 - [Osaurus Router](/osaurus-router) — hosted models with no key to paste
+- [Cloud Encryption](/cloud-encryption) — what the lock in the model picker means
 - [Inference Runtime](/inference-runtime) — how local inference works under the hood
 - [OsaurusAI on Hugging Face](https://huggingface.co/OsaurusAI) — the full model catalog

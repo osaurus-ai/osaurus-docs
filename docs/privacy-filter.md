@@ -6,7 +6,9 @@ description: Hide names, emails, phone numbers, ID numbers, and secrets before a
 
 # Privacy Filter
 
-When you chat with a [local model](/glossary#local-model), nothing leaves your Mac. When you chat with a [cloud model](/glossary#cloud-model), your words go to another company's servers. The **Privacy Filter** finds personal details in your message, like emails, phone numbers, ID numbers, and passwords, and swaps them for placeholders before the message goes out. When the reply comes back, Osaurus puts the real values back in, on your Mac.
+The **Privacy Filter** finds personal details in your message, like emails, phone numbers, ID numbers, and passwords, and swaps them for placeholders before sending it to a [cloud model](/glossary#cloud-model). When the reply comes back, Osaurus puts the real values back in on your Mac. [Local models](/glossary#local-model) don't need the filter because they process the prompt on your Mac.
+
+Redaction changes what the model sees. [End-to-end encryption](/cloud-encryption) locks the request and reply so that Osaurus Router can't read them on an encrypted turn. You can use both together.
 
 It works right away with no download. For extra coverage of names and addresses, you can add a small on-device AI model.
 
@@ -19,7 +21,7 @@ The Privacy Filter is experimental. The built-in rules catch things with a predi
 1. Open Settings (the gear icon at the bottom of the left navigation rail, or `⌘ ,`) and go to **Privacy & Security → Privacy Filter**.
 2. Under **Filter**, turn on **Scrub Personal Data Before Sending to Cloud Providers**. ([PII](/glossary#pii) means personal details.) The built-in rules are now active.
 3. *(Optional)* To also catch names, addresses, and free-form secrets, click **Install** next to **Detection Model**. That opens **Models → Local Models → Privacy Detection**, where you pick a model and click **Install**. Rampart, the small one, is listed first. Installing a model turns on **AI Detection (On-Device Model)** automatically.
-4. Send a message with some personal details to a cloud model. A **review sheet** shows what was found and what will be sent. Click **Send**, and the reply comes back with your real values restored.
+4. With **Ask me** selected under **Review**, try a message with a sample email address on a standard cloud model. A **review sheet** shows what was found and what will be sent. Click **Send**. If the reply uses the placeholder, Osaurus restores the real value on your Mac.
 
 :::tip[Test before you trust]
 **Privacy & Security → Detection Rules** has a **Test Your Rules** section. Paste sample text and click **Run test** to see everything that would be hidden, and the placeholder each item gets.
@@ -35,7 +37,7 @@ The first message where something is found opens the review sheet. It has three 
 
 After a message is sent, your chat shows the real values, underlined and tinted. Hover one to see which placeholder it was sent as.
 
-**Don't want to review every message?** Turn on **Always Approve by Default** in **Privacy & Security → Privacy Filter**. Osaurus still hides details, but skips the sheet for the rest of the session.
+**Don't want to review every new item?** Under **Review → When New Items Are Found**, choose **Redact automatically**. You can override that choice for a conversation from its privacy chip: **Review**, **Auto**, or **Off**. The conversation keeps its choice. **Tool Results** and **Model's Own Output** have their own settings; the model's earlier replies and tool arguments are redacted without asking by default.
 
 **Messages sent in the background**, like from [automations](/automations) or other apps using Osaurus, also wait for your review by default. To let them go through automatically after cleaning, turn off **Require Review for Background Requests** on the same page.
 
@@ -45,11 +47,11 @@ After a message is sent, your chat shows the real values, underlined and tinted.
 
 Each hidden value becomes a label like `[PERSON_1]`, `[EMAIL_1]`, or `[PHONE_2]`. The same value always gets the same label within a chat. So if "Alice" appears five times, the cloud model sees `[PERSON_1]` five times. When the reply mentions `[PERSON_1]`, Osaurus swaps "Alice" back in.
 
-Each new chat starts its own set of labels. To clear them for every chat at once, click **Forget** next to **Forget Redactions in Every Conversation** in the **Conversation Privacy** section of **Privacy & Security → Privacy Filter**.
+Each new chat starts its own set of labels. Forget them from that chat's privacy menu, or click **Forget** next to **Forget Redactions in Every Conversation** in **Settings → Privacy & Security → Privacy Filter**.
 
 ## It blocks rather than leaks
 
-The filter never quietly sends your original message. If something goes wrong, the message is stopped and Osaurus tells you why:
+When filtering is active, it blocks the message if it can't apply the required redactions. Osaurus tells you why:
 
 | Situation | What happens |
 |---|---|
@@ -69,6 +71,8 @@ All of this lives in **Settings → Privacy & Security → Detection Rules**.
 
 New rules added by an update stay off until you turn them on, so an update never surprises you.
 
+To let a known safe value or domain go through as written in every conversation, add it under **Settings → Privacy & Security → Privacy Filter → Never Redact**.
+
 **Spoken numbers count too.** Dictation and voice transcripts often write a number said aloud as words ("four one five, five five five, zero one three two"). Runs of seven or more digit words are read as their digits and checked by the same phone, card, preset, and custom rules, so anything flagged when typed is flagged when spoken. Amounts like "four hundred and fifteen" aren't treated as numbers. Email addresses said aloud ("john dot smith at example dot com") are caught the same way, including when speech recognition drops the "dot" in a sentence about email.
 
 ## Voice calls from your iPhone
@@ -85,15 +89,25 @@ Your settings don't change. Only your own iPhone can make this choice.
 
 Once the filter is on, the **Per-Provider** section of **Privacy & Security → Privacy Filter** lets you turn it off for a specific [provider](/glossary#provider). That's handy for a private server you already trust. Providers you haven't changed stay protected. Renaming a provider keeps your choice.
 
+## Filtering encrypted Cloud turns
+
+With the Privacy Filter and **Encrypt Chats With Attested Models** both on, go to **Settings → Privacy & Security → Privacy Filter → End-to-End Encryption → Filtering for Encrypted Turns**:
+
+- **Off** (default): Don't redact the encrypted turn.
+- **Relaxed**: Skip the review sheet and let common personal details such as names and email addresses through, but still hide detected secrets, account numbers, and matches from your enabled preset and custom rules.
+- **Same as cloud models**: Use your usual cloud filtering and review settings before encrypting.
+
+A turn that [falls back to the standard route](/cloud-encryption#if-a-turn-is-not-encrypted) uses your ordinary cloud filter settings, not the encrypted-turn policy.
+
 ## Check what actually left your Mac
 
-You don't have to take the filter's word for it:
+For a standard cloud request with local prompt recording enabled:
 
-1. Open **Settings → Insights**.
+1. Open **Insights** from the navigation rail.
 2. Pick a **Cloud** entry and open **Raw**.
 3. The **Server** view shows exactly what was sent to the provider and what came back.
 
-If you see `[EMAIL_3]` there while your chat shows `alice@example.com`, the filter worked. Entries the filter changed have a hand icon, and the **Privacy-filtered** tile shows just those. See [Developer Tools](/developer-tools) for more on Insights.
+If you see `[EMAIL_3]` there while your chat shows `alice@example.com`, that value was hidden. For encrypted turns, check the lock beside the reply for the enclave receipt status. Insights is a local record, not a copy of what the Router can read. See [Developer Tools](/developer-tools) for more.
 
 ## Hiding personal details in files
 
@@ -144,9 +158,9 @@ Both toggles persist synchronously, so quitting right after toggling can't lose 
 ```
 Settings → Privacy & Security
 ├── Privacy Filter     master toggle, AI detection, Detection Model link,
-│                      Skip Code Blocks, Always Approve by Default,
-│                      Per-Provider, Conversation Privacy,
-│                      Require Review for Background Requests
+│                      Skip Code Blocks, Review, Never Redact,
+│                      End-to-End Encryption, Per-Provider,
+│                      Forget Redactions in Every Conversation
 ├── Detection Rules    Detection Patterns, My Regions, Preset Rules,
 │                      Custom Rules, Test Your Rules
 └── Data & Storage     (encryption at rest; see Storage & Encryption)
@@ -227,8 +241,10 @@ Both are available only when the agent's **Redaction Tools** ability is on (`age
 | **AI Detection (On-Device Model)** | off | The on-device classifier. Turns on automatically when you install a model; fails closed if the model goes missing. |
 | **Detection Model** | none | Which installed model AI detection uses, set in Models → Model Defaults → Privacy Detection: Rampart (~37 MB) or `openai/privacy-filter` (~2.8 GB). |
 | **Skip Code Blocks** | on | Skip fenced and inline code spans. |
-| **Always Approve by Default** | off | Still redact, but skip the review sheet for the session. |
+| **When New Items Are Found** | Ask me | Review new detections in your messages or redact automatically. Can be overridden per conversation. |
+| **Model's Own Output** | Redact automatically | Hide detections in prior replies and tool arguments without prompting by default. |
 | **Require Review for Background Requests** | on | Hold cloud-bound requests from the HTTP API, automations, and other non-interactive callers for review. |
+| **Filtering for Encrypted Turns** | Off | Skip filtering for encrypted turns, use the Relaxed policy, or apply the ordinary cloud policy. |
 | Detection Patterns | all on | Per-category built-in toggles (controls detection **and** leak check). |
 | My Regions | Mac locale region | Countries whose presets are on by default. |
 | Preset Rules | home-region + selected Global presets on | Everything else opt-in. |
@@ -252,6 +268,7 @@ Message text, the text parts of multimodal content, tool-call arguments, and rea
 **Related:**
 
 - [Security & Privacy](/security) — the overall trust story and how to report a privacy bug
+- [Cloud Encryption](/cloud-encryption) — how supported Osaurus Cloud chats keep their contents unreadable to the Router
 - [Remote Providers](/remote-providers) — cloud providers the filter applies to
 - [Developer Tools](/developer-tools) — the Insights surface used to verify wire-level redaction
 - [Memory](/memory) — what Osaurus *keeps* about your conversations (separate from what gets scrubbed on send)

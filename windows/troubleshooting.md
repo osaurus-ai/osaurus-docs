@@ -8,6 +8,8 @@ description: Fixes for common problems with Osaurus for Windows. The port is tak
 
 Most problems have a quick fix. If yours isn't here, open **Settings → About** and click **Report a problem**: it opens a new post on the [community forum](https://community.osaurus.ai/tag/windows/2) with your Osaurus and Windows versions already filled in. **Copy system info**, at the bottom of the same page, copies those details for anywhere else.
 
+If a screen or setting is missing, [check your version](/windows/installation#updates) first. The Store beta is older than the 1.0-series builds covered by this guide.
+
 ## "Port 1337 is already in use"
 
 Osaurus serves its API on port 1337. If another program already uses that port, Osaurus shows this window when it opens: **Osaurus can't start its local server until it has a port of its own.** You have three ways out:
@@ -17,6 +19,8 @@ Osaurus serves its API on port 1337. If another program already uses that port, 
 - **Quit**.
 
 You can change the port later in **Settings → Devices → Connections**, under **Network access**. Apps you've pointed at `127.0.0.1:1337`, such as Claude Code, Cursor or your own scripts, then need the new port too.
+
+**1.0.5 source:** The window waits for the local server. **Starting Osaurus…** means the server is still starting. If it fails, choose **Try again**. A port conflict still has the separate choices above.
 
 ## A reply stopped partway
 

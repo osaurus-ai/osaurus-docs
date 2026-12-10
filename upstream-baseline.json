@@ -1,9 +1,9 @@
 {
   "repo": "osaurus-ai/osaurus",
-  "documented_commit": "75d2c416624c725e43248a8cc8a840994b6365a8",
-  "documented_release": "1.0.2",
-  "verified_date": "2026-11-12",
-  "reviewed_date": "2026-11-12",
+  "documented_commit": "2a763df2d1ba299df7e9a19b8cc48b769ccab3bf",
+  "documented_release": "1.0.20",
+  "verified_date": "2026-12-10",
+  "reviewed_date": "2026-12-10",
   "scope": "All public Mac documentation in this repository (docs/). The Windows pages follow windows-baseline.json.",
-  "notes": "Reconciled 0.25.27 -> Osaurus 1.0 (main at 75d2c416, 12 commits past the 1.0.2 release, so Settings is documented inside the main window per #3406 and the first run per #3407). Added the Workflows section (Architect, running, Automations, store.osaurus.ai sharing with Unlisted/Public/Password/Workspace), Upgrading from Classic, Appearance (themes removed), Tasks, Vault, Devices & Sync (replacing Mobile and LAN pairing), Remote Access (formerly Public Links), Osaurus ID, and Log in with Osaurus; merged Schedules, Watchers and Watcher Internals into Automations; updated the starter team, the Orchestrator's routing role, the per-agent sandbox, and every renamed Settings path; advance only after a complete documentation review."
+  "notes": "Reconciled the 1.0.2-era baseline at 75d2c416 through stable tag 1.0.20. Added Cloud Encryption and Spaces & Widgets; updated onboarding, Lessons, Insights and Settings, Classic migration and themes, Workflows and agent delegation, memory and approvals, CLI, models and runtime settings, voice, computer and browser use, channels, and device sync. Reviewed against the tagged app and release notes; later main changes are not part of this baseline."
 }

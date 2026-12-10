@@ -1,7 +1,7 @@
 ---
 title: Projects
 sidebar_label: Projects
-description: Group related chats into a project so they share the same instructions, documents, memory, and Working Folder, no matter which agent you use. Set them up in Settings → Context → Projects. Everything stays on your Mac.
+description: Group related chats into a project so they share instructions, documents, memory, and a Working Folder, no matter which agent you use.
 ---
 
 # Projects
@@ -18,7 +18,7 @@ Every chat in a project automatically gets three things, shared across **any** a
 
 A project can also have a [Working Folder](/glossary#working-folder) (a folder on your Mac the agent may work in) that its new chats open in.
 
-Everything stays on your Mac. Nothing about a project leaves it unless a [cloud model](/glossary#cloud-model) you chose reads it during a chat.
+Project settings and files are stored on your Mac. If you choose a [cloud model](/glossary#cloud-model), project instructions and context used for the turn can go to that model. Tools that contact outside services make their own requests. See [Security & Privacy](/security).
 
 You may not need a project at all. An agent already has its own instructions, knowledge, memory, and folder. Projects help when several agents work on the same thing.
 
@@ -59,7 +59,7 @@ Choose [Knowledge](/knowledge) collections for the project, and every chat in it
 
 ### Working Folder
 
-**Choose…** picks a folder on your Mac that new chats in the project open in, so every agent works in the same place. It takes the place of the agent's own remembered [Working Folder](/agents). A folder you pick inside a chat still wins. Because a chat uses either a folder or the [Sandbox](/glossary#sandbox) (a sealed-off area for running code), the chat's agent has its Sandbox turned off. Use **Change…** to pick another folder, or the **×** to clear it.
+**Choose…** picks a folder on your Mac that new chats in the project open in, so every agent works in the same place. It replaces the agent's default [Working Folder](/agents), but a folder you pick inside a chat still wins. Moving an existing chat into a project doesn't change its folder. A chat uses either a Working Folder or the [Sandbox](/glossary#sandbox), so opening it in the project folder starts it with the Sandbox off. Use **Change…** to pick another folder, or the **×** to clear it.
 
 ### Shared Memory
 

@@ -14,7 +14,7 @@ The main things, and where to control them:
 
 | What | When | Setting |
 |---|---|---|
-| Your messages | To the cloud model you chose, after the [Privacy Filter](/windows/privacy-filter) has replaced personal details. Models on your PC send nothing, but if you've added a cloud provider, [memory](/windows/memory#which-model-writes-memories) uses it to read chats you had with a local model, except in a project that keeps to local models | **Settings → Privacy → Privacy filter** |
+| Your messages | To the cloud model you chose, after the [Privacy Filter](/windows/privacy-filter) replaces the details it detects, if enabled. Local inference does not send the prompt to a provider, but if you've added a cloud provider with a key, [memory](/windows/memory#which-model-writes-memories) can use it to read chats you had with a local model, except in a project that keeps to local models | **Settings → Privacy → Privacy filter** |
 | Web searches and pages agents read | To your search provider or Osaurus Cloud, and to the sites themselves | **Settings → Tools → Web search** ([Web Search](/windows/web-search)) |
 | Anonymous usage data | Only if you agree. Setup offers it with the box ticked, and leaving it ticked counts as agreeing; nothing is sent until you've decided. Never what you type | **Share anonymous usage data** |
 | Crash reports | On by default. A file path keeps only the file's name, a web address keeps only the site's name, and anything shaped like a key or an email address is removed first. A report also lists the last screens the window showed, by name only | **Send crash reports** |
@@ -24,6 +24,12 @@ The main things, and where to control them:
 Features that connect to other places send what they need when you use them: [MCP servers](/windows/skills-and-mcp#mcp-servers) at a web address, GitHub skill imports and links you paste for Osaurus to set up, [Devices & Sync](/windows/devices), [channels](/windows/channels), and [workspaces](/windows/workspaces). Each page says what goes where.
 
 **Data collection** on **Settings → Privacy → Data** holds the usage-data and crash-report switches.
+
+**1.0.5 source:** If you opt into usage data, it can also count model calls made by workflow steps or delegated helpers, or hosted for your other devices. The event records a source and model, not the content of the request.
+
+### What encryption covers
+
+Windows encrypts its databases on disk and protects [synced chat copies](/windows/devices) end to end between your devices. It does **not** support [end-to-end encryption for Osaurus Cloud model requests and replies](/cloud-encryption). Standard Cloud requests travel over HTTPS, but the routing service and model provider can read the content sent for processing. The Privacy Filter can redact detected details first; it does not encrypt the chat turn.
 
 ## Insights
 
